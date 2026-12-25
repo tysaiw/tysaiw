@@ -1,0 +1,22 @@
+production: &recurring
+  release_expired_orders:
+    class: Orders::ExpireUnpaidJob
+    schedule: every minute
+  reconcile_payments:
+    class: Payments::ReconcileJob
+    schedule: every 5 minutes
+  sync_analytics:
+    class: Analytics::SyncJob
+    schedule: at 6:20am every day
+  sync_analytics_midday:
+    class: Analytics::SyncJob
+    schedule: at 1:20pm every day
+  housekeeping:
+    class: HousekeepingJob
+    schedule: at 4:10am every day
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12
+
+development:
+  <<: *recurring

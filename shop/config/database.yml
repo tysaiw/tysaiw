@@ -1,0 +1,20 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5).to_i + 5 } %>
+  variables:
+    statement_timeout: 15000
+    lock_timeout: 5000
+
+development:
+  <<: *default
+  database: shop_development
+
+test:
+  <<: *default
+  database: shop_test
+
+# 正式環境只需要一個 DATABASE_URL。佇列與快取的資料表都在同一個資料庫。
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
