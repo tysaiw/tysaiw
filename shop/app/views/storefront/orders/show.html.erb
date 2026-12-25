@@ -23,15 +23,19 @@
           <% if payment&.instructions? %>
             <div class="panel pay-slip" data-controller="copy">
               <h2><%= payment.method_label %></h2>
+              <% if payment.payment_method == "barcode" %>
+                <p>到超商櫃台，請店員由上到下刷這三段條碼。螢幕調亮一點比較好刷。</p>
+                <div class="barcodes"><% payment.store_code.split.each do |code| %><figure><%= barcode(code) %><figcaption><%= code %></figcaption></figure><% end %></div>
+              <% end %>
               <dl class="facts facts--large">
                 <% if payment.bank_code.present? %><div><dt>銀行</dt><dd><%= [ payment.bank_code, payment.data["bank_name"] ].compact_blank.join(" ") %></dd></div><% end %>
                 <% if payment.virtual_account.present? %><div><dt>帳號</dt><dd><span class="code" data-copy-target="value"><%= payment.virtual_account %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div><% end %>
                 <% if payment.data["account_name"].present? %><div><dt>戶名</dt><dd><%= payment.data["account_name"] %></dd></div><% end %>
-                <% if payment.store_code.present? %><div><dt><%= payment.payment_method == "barcode" ? "條碼" : "繳費代碼" %></dt><dd><span class="code" data-copy-target="value"><%= payment.store_code %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div><% end %>
+                <% if payment.store_code.present? && payment.payment_method != "barcode" %><div><dt>繳費代碼</dt><dd><span class="code" data-copy-target="value"><%= payment.store_code %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div><% end %>
                 <div><dt>金額</dt><dd><%= money(payment.amount) %></dd></div>
                 <% if payment.pay_before %><div><dt>繳費期限</dt><dd><%= local_time(payment.pay_before) %></dd></div><% end %>
               </dl>
-              <p class="hint"><%= payment.provider == "bank_transfer" ? "匯款後不用回報，我們對到帳就會更新這張訂單並寄信給你。備註欄請填訂單編號。" : "繳費後系統會自動更新，最晚約一小時。" %>逾期沒繳費，訂單會自動取消。</p>
+              <p class="hint"><%= payment_wait_note(payment) %>逾期沒繳費，訂單會自動取消。</p>
             </div>
           <% elsif payment && !payment.offline? && payment.status == "pending" && payment.created_at > 20.minutes.ago %>
             <div class="panel" data-controller="poll" data-poll-url-value="<%= status_order_path(@order) %>" role="status">

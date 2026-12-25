@@ -26,6 +26,16 @@ class MailersTest < ActiveSupport::TestCase
     assert_includes mails.first.text_part.decoded.force_encoding("UTF-8"), payment.virtual_account
   end
 
+  test "繳費信依付款方式寫清楚要等多久" do
+    order = place_order(@variant, payment_choice: "ecpay:barcode")
+    { "ecpay:barcode" => "1 到 5 個工作天", "ecpay:cvs" => "最晚約一小時" }.each do |choice, expected|
+      payment, = start_payment(order, choice:)
+      mail = OrderMailer.with(payment:).payment_instructions
+      [ mail.html_part, mail.text_part ].each { |part| assert_includes part.decoded.force_encoding("UTF-8"), expected }
+      assert_includes mail.text_part.decoded.force_encoding("UTF-8"), choice.end_with?("barcode") ? "把三段條碼給店員刷" : "金額要完全一樣"
+    end
+  end
+
   test "逾期通知不附訂單連結以外的個資" do
     body = OrderMailer.with(order: @order).expired.text_part.decoded.force_encoding("UTF-8")
     assert_includes body, @order.number

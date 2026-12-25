@@ -5,6 +5,7 @@ module Gateways
 
       def method_label(key) = payment_methods[key]&.label || key
       def offline?(key) = payment_methods[key]&.offline || false
+      def slow?(key) = payment_methods[key]&.slow || false
       def explain(code, fallback = nil) = self::MESSAGES[code.to_s] || fallback.presence || "錯誤代碼 #{code}"
     end
 

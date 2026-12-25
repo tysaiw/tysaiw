@@ -18,6 +18,7 @@ class PaymentProvider < ApplicationRecord
     def label = gateway.method_label(payment_method)
     def provider_label = gateway.label
     def offline? = gateway.offline?(payment_method)
+    def slow? = gateway.slow?(payment_method)
     def test? = provider.test_mode?
   end
 
@@ -28,16 +29,19 @@ class PaymentProvider < ApplicationRecord
 
     # 結帳頁可選的付款方式。測試模式的金流在正式環境只給登入中的管理者看，
     # 否則任何人都能用公開的測試卡號「付款」拿到商品。
-    def choices(amount:, staff: false)
+    # 條碼繳費要好幾天才知道付了沒，只有一件的原作等不起：放著會擋住別人，不放又可能賣兩次。
+    def choices(amount:, staff: false, one_of_a_kind: false)
       ordered.where(enabled: true).select { |provider| provider.open_to?(staff:) }.flat_map do |provider|
         provider.gateway_class.payment_methods.filter_map do |key, spec|
+          next if one_of_a_kind && spec.slow
+
           Choice.new(provider:, payment_method: key) if provider.enabled_methods.include?(key) && spec.accepts?(amount)
         end
       end
     end
 
-    def find_choice(key, amount:, staff: false)
-      choices(amount:, staff:).find { |choice| choice.key == key }
+    def find_choice(key, **)
+      choices(**).find { |choice| choice.key == key }
     end
   end
 

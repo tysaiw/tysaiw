@@ -8,7 +8,7 @@ module Storefront
 
     def create
       order = accessible_order(params[:order_number]) or raise ActiveRecord::RecordNotFound
-      choice = PaymentProvider.find_choice(params[:payment_choice].to_s, amount: order.total, staff: staff?)
+      choice = PaymentProvider.find_choice(params[:payment_choice].to_s, amount: order.total, staff: staff?, one_of_a_kind: order.one_of_a_kind?)
       return redirect_to(order_path(order), alert: "請選擇付款方式", status: :see_other) unless choice
 
       # 先確認上一次付款是不是其實已經成功，避免顧客重複付款

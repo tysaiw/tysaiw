@@ -75,6 +75,7 @@ class Order < ApplicationRecord
   def full_address = [ postal_code, city, district, address_line ].compact_blank.join(" ").presence
   def net_total = total - refunded_total
   def item_count = order_items.sum(&:quantity)
+  def one_of_a_kind? = order_items.any? { |item| item.kind == "original" }
 
   def settled_payment = payments.select(&:paid?).last
   def open_payment = payments.reject { |payment| payment.status.in?(%w[failed expired]) }.last

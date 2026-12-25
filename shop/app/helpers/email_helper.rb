@@ -34,7 +34,7 @@ module EmailHelper
       "銀行" => [ payment.bank_code, payment.data["bank_name"] ].compact_blank.join(" "),
       "帳號" => payment.virtual_account,
       "戶名" => payment.data["account_name"],
-      (payment.payment_method == "barcode" ? "條碼" : "繳費代碼") => payment.store_code,
+      "繳費代碼" => (payment.store_code unless payment.payment_method == "barcode"),
       "金額" => money(payment.amount),
       "繳費期限" => local_time(payment.pay_before)
     }.compact_blank

@@ -35,9 +35,9 @@ module Analytics
 
     def request(message)
       uri = message.uri
-      raise ArgumentError, "不允許連線到 #{uri.host}" unless uri.is_a?(URI::HTTPS) && HOSTS.include?(uri.host)
+      raise ArgumentError, "不允許連線到 #{uri.host}" unless HOSTS.include?(uri.host)
 
-      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 8, read_timeout: 40, write_timeout: 15, max_retries: 1) do |http|
+      response = Outbound.start(uri, open_timeout: 8, read_timeout: 40, write_timeout: 15, max_retries: 1) do |http|
         http.request(message) { |incoming| read_limited(incoming) }
       end
       Response.new(response.code.to_i, parse(response.body))

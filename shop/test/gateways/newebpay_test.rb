@@ -55,6 +55,15 @@ class NewebpayTest < ActiveSupport::TestCase
     assert_raises(Gateways::InvalidSignature) { other.parse_notification(fields) }
   end
 
+  # 藍新前面的防護會擋掉 Ruby 預設的名稱，直接回 403
+  test "查詢時報自己的名稱，不用 Ruby 預設的" do
+    query = stub_request(:post, "https://ccore.newebpay.com/API/QueryTradeInfo").with(headers: { "User-Agent" => Gateways::Http::USER_AGENT })
+      .to_return(body: { Status: "TRA10021", Message: "查無" }.to_json)
+    @gateway.check
+    assert_requested query
+    assert_no_match(/ruby/i, Gateways::Http::USER_AGENT)
+  end
+
   test "測試連線：查無交易代表金鑰正確" do
     stub_request(:post, "https://ccore.newebpay.com/API/QueryTradeInfo").to_return(body: { Status: "TRA10021", Message: "查無" }.to_json)
     assert_match "金鑰正確", @gateway.check

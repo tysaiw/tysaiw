@@ -157,6 +157,13 @@ class PaymentsTest < ActiveSupport::TestCase
     assert_not_includes event.payload.to_json, "ABCDEF"
   end
 
+  test "條碼繳費過了期限還要再等八天，免得錢在路上就把庫存放掉" do
+    order = place_order(create_product.variants.first, payment_choice: "ecpay:barcode")
+    payment, = start_payment(order, choice: "ecpay:barcode")
+    assert payment.slow?
+    assert_in_delta payment.pay_before + 8.days, order.reload.reserved_until, 1.second
+  end
+
   test "銀行匯款不需要金流回傳網址，下單後直接給帳號" do
     order = place_order(create_product.variants.first, payment_choice: "bank_transfer:transfer")
     payment, redirect = start_payment(order, choice: "bank_transfer:transfer")

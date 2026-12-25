@@ -14,7 +14,7 @@ module Gateways
       "installment" => PaymentMethod.new(label: "信用卡分期（3、6、12 期）", min: 1000),
       "atm" => PaymentMethod.new(label: "ATM 轉帳", offline: true, min: 15, max: 49_999),
       "cvs" => PaymentMethod.new(label: "超商代碼繳費", offline: true, min: 33, max: 20_000),
-      "barcode" => PaymentMethod.new(label: "超商條碼繳費", offline: true, min: 17, max: 40_000)
+      "barcode" => PaymentMethod.new(label: "超商條碼繳費", offline: true, slow: true, min: 17, max: 40_000)
     }.freeze
     @console_urls = { test: "https://vendor-stage.ecpay.com.tw/", live: "https://vendor.ecpay.com.tw/" }.freeze
     # 綠界官方文件公布的共用測試特店，任何人都能用

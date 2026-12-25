@@ -31,8 +31,9 @@ module Gateways
     def initialize(key:, label:, hint: "", pattern: nil, optional: false, secret: true) = super
   end
 
-  PaymentMethod = Data.define(:label, :offline, :min, :max) do
-    def initialize(label:, offline: false, min: 1, max: 100_000_000) = super
+  # offline：先取號再去繳費；slow：繳費後要 1 到 5 個工作天才會通知
+  PaymentMethod = Data.define(:label, :offline, :slow, :min, :max) do
+    def initialize(label:, offline: false, slow: false, min: 1, max: 100_000_000) = super
     def accepts?(amount) = amount.between?(min, max)
   end
 

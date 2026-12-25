@@ -124,6 +124,41 @@ module Storefront
       end
     end
 
+    # 條碼繳費要好幾個工作天才會通知，只有一件的原作不能壓這麼久
+    test "條碼繳費會先講要等幾天，買原作時不能選" do
+      slow = "input[name='checkout_form[payment_choice]'][value='ecpay:barcode']"
+      add_to_cart(@shirt, options: %w[S 藍])
+      get checkout_path
+      assert_select slow
+      assert_select ".choice", /超商條碼繳費.*1 到 5 個工作天/m
+
+      @method = shipping_method(handles_art: true)
+      add_to_cart(create_original(price: 12_000))
+      get checkout_path
+      assert_select slow, 0
+      assert_no_difference("Order.count") { submit_checkout(expected_total: 14_700, payment_choice: "ecpay:barcode") }
+      assert_response :unprocessable_content
+      assert_difference("Order.count") { submit_checkout(expected_total: 14_700, payment_choice: "ecpay:cvs") }
+      order = Order.last
+      assert order.one_of_a_kind?
+
+      get order_path(order)
+      assert_select "input[name=payment_choice][value='ecpay:barcode']", 0
+      assert_no_difference("Payment.count") { post order_payments_path(order), params: { payment_choice: "ecpay:barcode" } }
+    end
+
+    test "選條碼繳費時，訂單頁畫出店員刷得到的三段條碼" do
+      add_to_cart(@shirt, options: %w[S 藍])
+      submit_checkout(expected_total: 1300, payment_choice: "ecpay:barcode")
+      order = Order.last
+      order.payments.last.update!(status: "awaiting", store_code: "1512286CY 1557353626381922 12285Y000000800")
+
+      get order_path(order)
+      assert_select ".barcodes figure", 3
+      assert_select ".barcodes svg[role=img][aria-label='條碼 1557353626381922'] path[d]"
+      assert_select ".barcodes figcaption", "12285Y000000800"
+    end
+
     test "正式環境的客人看不到測試金流，也不能直接送出" do
       add_to_cart(@shirt, options: %w[S 藍])
       in_production_mode do

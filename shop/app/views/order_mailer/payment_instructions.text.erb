@@ -1,9 +1,11 @@
 訂單成立，等你繳費
 
-請在期限前用下面的資料付款，金額要完全一樣。
+<%= payment_how_to(@payment) %>
 
 <% payment_facts(@payment).each do |label, value| %><%= label %>：<%= value.to_s %>
 <% end %>
+<%= payment_wait_note(@payment) %>
+
 看訂單：<%= @order_url %>
 
 <%= render "mailer_shared/order_lines", order: @order %>

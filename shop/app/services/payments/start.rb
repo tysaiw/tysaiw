@@ -2,7 +2,7 @@ module Payments
   # 為訂單建立一次付款，並向金流取得跳轉資訊
   class Start
     # 保留時間比金流的繳費期限多留一點，等通知送達
-    GRACE = { "atm" => 3.hours, "barcode" => 3.days, "cvs" => 12.hours, "transfer" => 1.day }.freeze
+    GRACE = { "atm" => 3.hours, "barcode" => 8.days, "cvs" => 12.hours, "transfer" => 1.day }.freeze
 
     def self.call(...) = new(...).call
 
@@ -48,7 +48,7 @@ module Payments
 
       # 訂單含原作時縮短保留天數，免得一張沒付款的單把唯一一件作品卡住好幾天
       def hold_days
-        @order.order_items.any? { |item| item.kind == "original" } ? settings.original_offline_hold_days : settings.offline_hold_days
+        @order.one_of_a_kind? ? settings.original_offline_hold_days : settings.offline_hold_days
       end
 
       def settings = StoreSetting.current

@@ -7,7 +7,7 @@ module Storefront
     rate_limit to: 60, within: 1.minute, only: :status, with: :too_many_requests
 
     def show
-      @choices = @order.payable? ? PaymentProvider.choices(amount: @order.total, staff: staff?) : []
+      @choices = @order.payable? ? PaymentProvider.choices(amount: @order.total, staff: staff?, one_of_a_kind: @order.one_of_a_kind?) : []
       # 購買事件只在剛付完款導回來時送一次；重新整理時由平台用訂單編號去重
       @purchase_event = params[:paid] == "1" && @order.paid? && !@order.test?
     end

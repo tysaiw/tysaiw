@@ -6,7 +6,7 @@
     <% choices.each_with_index do |choice, index| %>
       <label class="choice">
         <%= radio_button_tag name, choice.key, selected ? selected == choice.key : index.zero?, id: nil %>
-        <span class="choice__label"><%= choice.label %><% if choice.test? %><small class="test-mark">測試模式，不會真的收款</small><% end %></span>
+        <span class="choice__label"><%= choice.label %><% if choice.slow? %><small>繳費後 1 到 5 個工作天才會入帳</small><% end %><% if choice.test? %><small class="test-mark">測試模式，不會真的收款</small><% end %></span>
         <span class="choice__side"><%= choice.provider_label unless choice.label == choice.provider_label %></span>
       </label>
     <% end %>

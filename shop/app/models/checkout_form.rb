@@ -59,7 +59,7 @@ class CheckoutForm
   def shipping_fee = source.fixed_shipping_fee || shipping_method&.fee_for(source.subtotal) || 0
   def total = source.subtotal + shipping_fee
 
-  def payment_choices = @payment_choices ||= PaymentProvider.choices(amount: total, staff:)
+  def payment_choices = @payment_choices ||= PaymentProvider.choices(amount: total, staff:, one_of_a_kind: source.lines.any? { |line| line.variant.product.original_work? })
   def choice = payment_choices.find { |candidate| candidate.key == payment_choice }
 
   private

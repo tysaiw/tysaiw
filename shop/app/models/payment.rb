@@ -21,6 +21,7 @@ class Payment < ApplicationRecord
   def provider_label = provider == "manual" ? "人工登記" : Gateways.for(provider).label
   def method_label = provider == "manual" ? "匯款／其他" : Gateways.for(provider).method_label(payment_method)
   def offline? = provider != "manual" && Gateways.for(provider).offline?(payment_method)
+  def slow? = provider != "manual" && Gateways.for(provider).slow?(payment_method)
   def full_label(separator = " ") = [ provider_label, method_label ].uniq.join(separator)
   # 刷卡這類當場付完、顧客會回到網站的付款
   def online? = provider != "manual" && !offline?

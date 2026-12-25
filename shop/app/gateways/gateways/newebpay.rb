@@ -15,7 +15,7 @@ module Gateways
       "installment" => PaymentMethod.new(label: "信用卡分期（3、6、12 期）", min: 1000),
       "atm" => PaymentMethod.new(label: "ATM 轉帳", offline: true, max: 49_999),
       "cvs" => PaymentMethod.new(label: "超商代碼繳費", offline: true, min: 30, max: 20_000),
-      "barcode" => PaymentMethod.new(label: "超商條碼繳費", offline: true, min: 20, max: 40_000)
+      "barcode" => PaymentMethod.new(label: "超商條碼繳費", offline: true, slow: true, min: 20, max: 40_000)
     }.freeze
     @console_urls = { test: "https://cwww.newebpay.com/", live: "https://www.newebpay.com/" }.freeze
     @public_test_credentials = nil

@@ -5,6 +5,8 @@ module Gateways
   # 逾時與斷線一律丟 OutcomeUnknown，由呼叫端決定要不要再查詢。
   module Http
     MAX_BODY = 1.megabyte
+    # 一定要自己取名：藍新前面的防護看到預設的「Ruby」會直接回 403，查詢、退款、測試連線全部失敗
+    USER_AGENT = "Shop/1.0"
 
     module_function
 
@@ -22,11 +24,9 @@ module Gateways
 
     def request(verb, url, body, headers, read_timeout)
       uri = URI.parse(url)
-      raise ArgumentError, "只允許 HTTPS" unless uri.is_a?(URI::HTTPS)
-
-      message = verb.new(uri, headers)
+      message = verb.new(uri, headers.merge("User-Agent" => USER_AGENT))
       message.body = body if body
-      response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 8, read_timeout:, write_timeout: 10, max_retries: 0) do |http|
+      response = Outbound.start(uri, open_timeout: 8, read_timeout:, write_timeout: 10, max_retries: 0) do |http|
         http.request(message) { |incoming| read_limited(incoming) }
       end
       raise OutcomeUnknown, "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
