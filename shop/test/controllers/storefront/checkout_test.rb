@@ -183,6 +183,25 @@ module Storefront
       assert_equal %w[failed pending], order.payments.pluck(:status)
     end
 
+    test "刷卡失敗回到訂單頁：先看到原因，再選一次就能付" do
+      add_to_cart(@shirt, options: %w[S 藍])
+      submit_checkout(expected_total: 1300)
+      order = Order.last
+      first = order.payments.last
+      post payment_return_path("ecpay"), params: PaymentSimulator::Payloads.ecpay_result(trade_for(first), code: "10100058", message: "付款失敗(p.ecpay.com.tw/5DD6AAF)")
+      follow_redirect!
+      assert_select ".order__main > .form-errors:first-child", /3D 驗證沒有完成/
+      assert_select ".order__main form[action='#{order_payments_path(order)}']"
+
+      post order_payments_path(order), params: { payment_choice: "ecpay:credit" }
+      second = order.payments.order(:id).last
+      assert_not_equal first.merchant_trade_no, second.merchant_trade_no, "綠界不收重複的交易編號"
+      post payment_return_path("ecpay"), params: PaymentSimulator::Payloads.ecpay_result(trade_for(second))
+      follow_redirect!
+      assert_select ".form-errors", count: 0
+      assert order.reload.paid?
+    end
+
     test "別人的訂單看不到、付不了，猜編號也一樣" do
       order = place_order(@shirt.variants.first)
       [ order_path(order), order_path("000000-AAAAA") ].each do |path|

@@ -42,6 +42,8 @@
               <p>如果你剛付完款，結果通常幾秒內會更新，這個頁面會自己重新整理。</p>
             </div>
           <% end %>
+          <% failed = @order.payments.select { |attempt| attempt.status == "failed" }.last %>
+          <% if failed && payment.nil? %><p class="form-errors" role="alert">上一次付款沒有成功：<%= failed.failure_message %></p><% end %>
           <% if @choices.any? %>
             <details class="panel" <%= "open" unless payment&.instructions? %>>
               <summary><h2><%= payment ? "換一種付款方式" : "付款" %></h2></summary>
@@ -51,8 +53,6 @@
               <% end %>
             </details>
           <% end %>
-          <% failed = @order.payments.select { |attempt| attempt.status == "failed" }.last %>
-          <% if failed && payment.nil? %><p class="form-errors" role="alert">上一次付款沒有成功：<%= failed.failure_message %></p><% end %>
           <% if @order.reserved_until %><p class="hint">商品替你保留到 <%= local_time(@order.reserved_until) %>。</p><% end %>
         <% elsif @order.state == :shipped && @order.tracking_number.present? %>
           <div class="panel" data-controller="copy"><h2>物流</h2><dl class="facts facts--large"><div><dt>貨運</dt><dd><%= @order.tracking_carrier %></dd></div><div><dt>單號</dt><dd><span class="code" data-copy-target="value"><%= @order.tracking_number %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div></dl></div>
