@@ -1,7 +1,7 @@
 <%= page_head @variant.full_title, back: [ "庫存", admin_inventory_index_path ] do %><%= link_to "編輯商品", edit_admin_product_path(@variant.product), class: "button button--plain" %><% end %>
 <div class="columns">
   <section class="stack">
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="庫存異動">
       <table>
         <thead><tr><th scope="col">時間</th><th scope="col">動作</th><th scope="col" class="num">現有</th><th scope="col" class="num">保留</th><th scope="col">備註</th></tr></thead>
         <tbody>

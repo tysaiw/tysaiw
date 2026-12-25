@@ -1,0 +1,52 @@
+# 一台主機就能跑的正式環境：網站、背景工作與資料庫。
+# 設定放在 .env，範本見 .env.example；步驟見 docs/上線.md
+name: shop
+
+services:
+  web:
+    build: .
+    image: shop
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://shop:${POSTGRES_PASSWORD:?請先在 .env 填 POSTGRES_PASSWORD}@db:5432/shop
+      # 對帳、釋放逾期庫存、寄信都在同一個容器裡跑
+      SOLID_QUEUE_IN_PUMA: "1"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - uploads:/rails/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "http://localhost:3000/up" ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+    logging: &logging
+      driver: json-file
+      options: { max-size: 20m, max-file: "5" }
+
+  # 不對外開埠，只有 web 連得到
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_DB: shop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Taipei
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U shop -d shop" ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+volumes:
+  uploads:
+  database:

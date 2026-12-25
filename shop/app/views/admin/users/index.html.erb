@@ -17,9 +17,9 @@
 </div>
 <section class="card role-card">
   <h2>各角色可以做什麼</h2>
-  <div class="scroll-x">
+  <div class="scroll-x" tabindex="0" role="region" aria-label="各角色可以做什麼">
     <table class="table--plain">
-      <thead><tr><th></th><% User::ROLES.each_value do |name| %><th scope="col"><%= name %></th><% end %></tr></thead>
+      <thead><tr><th><span class="sr-only">權限</span></th><% User::ROLES.each_value do |name| %><th scope="col"><%= name %></th><% end %></tr></thead>
       <tbody>
         <% User::PERMISSION_LABELS.each do |permission, label| %>
           <tr><th scope="row"><%= label %></th><% User::ROLES.each_key do |role| %><td><%= User::PERMISSIONS[role].include?(permission) ? "可以" : tag.span("—", class: "muted") %></td><% end %></tr>

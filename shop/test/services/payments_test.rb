@@ -157,14 +157,6 @@ class PaymentsTest < ActiveSupport::TestCase
     assert_not_includes event.payload.to_json, "ABCDEF"
   end
 
-  private
-    def stub_query(status)
-      stub_request(:post, /QueryTradeInfo/).to_return do
-        body = PaymentSimulator::Payloads.ecpay_sign("MerchantTradeNo" => @payment.merchant_trade_no, "TradeNo" => "T9", "TradeAmt" => @payment.amount, "TradeStatus" => status, "PaymentDate" => "2026/12/25 10:00:00")
-        { body: URI.encode_www_form(body) }
-      end
-    end
-
   test "銀行匯款不需要金流回傳網址，下單後直接給帳號" do
     order = place_order(create_product.variants.first, payment_choice: "bank_transfer:transfer")
     payment, redirect = start_payment(order, choice: "bank_transfer:transfer")
@@ -174,4 +166,12 @@ class PaymentsTest < ActiveSupport::TestCase
     assert_equal "https://shop.example.com/orders/#{order.number}", redirect.url
     assert_operator order.reload.reserved_until, :>, 2.days.from_now
   end
+
+  private
+    def stub_query(status)
+      stub_request(:post, /QueryTradeInfo/).to_return do
+        body = PaymentSimulator::Payloads.ecpay_sign("MerchantTradeNo" => @payment.merchant_trade_no, "TradeNo" => "T9", "TradeAmt" => @payment.amount, "TradeStatus" => status, "PaymentDate" => "2026/12/25 10:00:00")
+        { body: URI.encode_www_form(body) }
+      end
+    end
 end

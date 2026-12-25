@@ -129,4 +129,7 @@ Rails.application.routes.draw do
   end
 
   mount PaymentSimulator::App => "/__simulator" if defined?(PaymentSimulator::App)
+
+  # 放在最後。程式掃描常見的 .php、.env 之類的網址不走這裡，直接回靜態的 404
+  get "*path", to: "storefront/missing_pages#show", constraints: ->(request) { request.format.html? && !request.path.start_with?("/rails/", "/admin/") }
 end

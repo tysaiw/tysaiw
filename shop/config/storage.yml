@@ -4,7 +4,7 @@ test:
 
 local:
   service: Disk
-  root: <%= ENV.fetch("STORAGE_PATH") { Rails.root.join("storage") } %>
+  root: <%= ENV.fetch("UPLOADS_PATH") { Rails.root.join("storage") } %>
 
 # AWS S3 或相容服務（Cloudflare R2、MinIO）。R2 請填 S3_ENDPOINT，S3_REGION 填 auto。
 s3:

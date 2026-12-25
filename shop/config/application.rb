@@ -29,6 +29,9 @@ module Shop
 
     config.generators.system_tests = nil
 
+    # 不對外透露每次處理花了多久
+    config.middleware.delete Rack::Runtime
+
     # 出錯的欄位由各自的表單標示，不要讓 Rails 另外包一層 div
     config.action_view.field_error_proc = ->(html, _instance) { html }
 

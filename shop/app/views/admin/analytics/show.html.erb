@@ -28,7 +28,7 @@
   <p class="sr-only" aria-live="polite" data-ledger-target="live"></p>
   <details class="table-view">
     <summary>看每天的數字</summary>
-    <div class="scroll-x table-view__body">
+    <div class="scroll-x table-view__body" tabindex="0" role="region" aria-label="每天的數字">
       <table class="table--plain">
         <thead><tr><th scope="col">日期</th><th scope="col" class="num">營收</th><th scope="col" class="num">訂單</th><% if drawn.include?("spend") %><th scope="col" class="num">廣告花費</th><% end %><% if drawn.include?("sessions") %><th scope="col" class="num">造訪</th><% end %><% if drawn.include?("clicks") %><th scope="col" class="num">搜尋點擊</th><% end %></tr></thead>
         <tbody>
@@ -109,17 +109,17 @@
   <div class="columns columns--even">
     <section class="card">
       <h3>大家搜尋什麼點進來</h3>
-      <%= render "search_table", rows: queries.first(10), name: "搜尋字" %>
+      <%= render "search_table", rows: queries.first(10), name: "搜尋字", title: "大家搜尋什麼點進來" %>
     </section>
     <div class="stack">
       <% if openings.any? %>
         <section class="card">
           <h3>很多人看到，但很少人點</h3>
           <p class="section-note">這些字已經找得到你，只是排在後面。把它們寫進商品標題、說明或頁面文章，最容易往前。</p>
-          <%= render "search_table", rows: openings.first(6), name: "搜尋字" %>
+          <%= render "search_table", rows: openings.first(6), name: "搜尋字", title: "很多人看到但很少人點" %>
         </section>
       <% end %>
-      <% if pages.any? %><section class="card"><h3>從搜尋進來最多的頁面</h3><%= render "search_table", rows: pages.first(6).map { |row| row.merge("name" => CGI.unescape(row["name"])) }, name: "頁面" %></section><% end %>
+      <% if pages.any? %><section class="card"><h3>從搜尋進來最多的頁面</h3><%= render "search_table", rows: pages.first(6).map { |row| row.merge("name" => CGI.unescape(row["name"])) }, name: "頁面", title: "從搜尋進來最多的頁面" %></section><% end %>
     </div>
   </div>
 <% end %>
@@ -130,7 +130,7 @@
   <section class="card">
     <% claimed = campaigns.sum { |row| row["purchases"] } %>
     <p>Meta 說這段期間帶來 <strong><%= number_with_delimiter(claimed) %></strong> 筆購買；我們收到的訂單裡，從 Facebook 或 Instagram 進站的有 <strong><%= number_with_delimiter(report.orders_from_meta) %></strong> 筆。<span class="muted">兩邊算法不同：Meta 會把看過廣告、之後自己來買的也算進去。</span></p>
-    <div class="scroll-x">
+    <div class="scroll-x" tabindex="0" role="region" aria-label="行銷活動">
       <table class="table--plain">
         <thead><tr><th scope="col">行銷活動</th><th scope="col" class="num">花費</th><th scope="col" class="num">連結點擊</th><th scope="col" class="num">每次點擊</th><th scope="col" class="num">購買</th><th scope="col" class="num">購買金額</th><th scope="col" class="num">投報比</th></tr></thead>
         <tbody>

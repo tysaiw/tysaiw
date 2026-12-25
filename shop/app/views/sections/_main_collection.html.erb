@@ -1,13 +1,14 @@
 <% listing = @context[:listing] %>
 <% collection = listing.collection %>
 <% pagination = listing.pagination %>
+<% filtered = listing.filters.any? %>
 <%= section_tag section do %>
   <div class="wrap">
     <header class="section-intro">
       <%= section_heading section, collection.title, css: "page-title" %>
       <% if collection.description.present? %><div class="rich section-intro__text"><%= rich collection.description %></div><% end %>
     </header>
-    <% if section["show_filter"] || section["show_sort"] %>
+    <% if (section["show_filter"] || section["show_sort"]) && (filtered || pagination.total_count.positive?) %>
       <%= form_with url: collection_path(collection.persisted? ? collection : "all"), method: :get, class: "listing-bar", data: { controller: "autosubmit" } do %>
         <% if section["show_filter"] %>
           <% if listing.kinds.many? %>
@@ -28,7 +29,7 @@
       </ul>
       <%= pagination_links pagination, **listing.filters %>
     <% else %>
-      <p class="empty">沒有符合條件的商品。<% if listing.filters.any? %><%= link_to "清除篩選", collection_path(collection.persisted? ? collection : "all") %><% end %></p>
+      <p class="empty"><% if filtered %>沒有符合條件的商品。<%= link_to "清除篩選", collection_path(collection.persisted? ? collection : "all") %><% else %>這裡還沒有商品。<% end %></p>
     <% end %>
   </div>
 <% end %>

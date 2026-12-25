@@ -1,10 +1,12 @@
 <%# locals: (source:, url:, heading: "結帳") %>
 <% error = ->(field) { @form.errors[field].first } %>
 <% shipping_methods = @form.shipping_methods %>
-<%= form_with model: @form, scope: :checkout_form, url:, method: :post, class: "wrap checkout", data: { controller: "checkout", checkout_subtotal_value: source.subtotal, action: "change->checkout#refresh submit->checkout#lock" } do |form| %>
+<%= form_with model: @form, scope: :checkout_form, url:, method: :post, class: "wrap checkout", data: { controller: "checkout", checkout_subtotal_value: source.subtotal, checkout_blocked_value: @form.payment_choices.none?, action: "change->checkout#refresh submit->checkout#lock" } do |form| %>
   <div class="checkout__fields">
     <% if heading %><h1 class="page-title"><%= heading %></h1><% end %>
     <% if @notice %><p class="form-errors" role="alert"><%= @notice %></p><% end %>
+    <% payable = @form.payment_choices.any? %>
+    <% unless payable %><p class="form-errors" role="alert">商店目前沒有可以用的付款方式，暫時不能結帳。購物車會幫你留著。</p><% end %>
     <%= render "shared/form_errors", record: @form %>
 
     <fieldset class="panel">
@@ -17,7 +19,7 @@
     <fieldset class="panel">
       <legend>配送</legend>
       <% if @form.fixed_shipping? %>
-        <p>作品專人配送，運費 <%= money(@form.shipping_fee) %></p>
+        <p class="panel__lead">作品專人配送，運費 <%= money(@form.shipping_fee) %></p>
       <% elsif shipping_methods.empty? %>
         <p class="form-errors">目前沒有可以配送這些商品的方式，請聯絡我們。</p>
       <% else %>
@@ -66,10 +68,12 @@
       <div class="field" data-invoice="donate"><%= form.label :invoice_love_code, "愛心碼" %><%= form.text_field :invoice_love_code, inputmode: "numeric", maxlength: 7, placeholder: "3 到 7 碼數字", autocomplete: "off" %></div>
     </fieldset>
 
-    <fieldset class="panel">
-      <legend>付款方式</legend>
-      <%= render "storefront/payment_choices", choices: @form.payment_choices, name: "checkout_form[payment_choice]", selected: @form.payment_choice %>
-    </fieldset>
+    <% if payable %>
+      <fieldset class="panel">
+        <legend>付款方式</legend>
+        <%= render "storefront/payment_choices", choices: @form.payment_choices, name: "checkout_form[payment_choice]", selected: @form.payment_choice %>
+      </fieldset>
+    <% end %>
   </div>
 
   <aside class="checkout__summary">
@@ -91,7 +95,7 @@
     </dl>
     <%= form.hidden_field :expected_total, value: source.subtotal + fee, data: { checkout_target: "expected" } %>
     <label class="check check--agree"><%= form.check_box :agreed, { required: true }, "1", "0" %><span>我已閱讀並同意<%= link_to "購物條款", page_path("terms"), target: "_blank", rel: "noopener" %>與<%= link_to "隱私權政策", page_path("privacy"), target: "_blank", rel: "noopener" %></span></label>
-    <button class="button button--wide" data-checkout-target="submit">送出訂單並付款</button>
+    <%= tag.button "送出訂單並付款", class: "button button--wide", disabled: !payable, data: { checkout_target: "submit" } %>
     <p class="hint">卡號只會在金流公司的頁面上填，本站不會經手也不會儲存。</p>
   </aside>
 <% end %>

@@ -6,13 +6,13 @@ const currency = (amount) => `NT$${amount.toLocaleString("en-US")}`
 // 這裡的金額只是顯示用，伺服器會重新計算並比對
 export default class extends Controller {
   static targets = [ "shipping", "address", "city", "district", "invoice", "fee", "total", "expected", "submit" ]
-  static values = { subtotal: Number }
+  static values = { subtotal: Number, blocked: Boolean }
 
   connect() {
     this.groups = this.hasDistrictTarget ? Array.from(this.districtTarget.querySelectorAll("optgroup")) : []
     this.submitLabel = this.submitTarget.textContent
     this.unlock = () => {
-      this.submitTarget.disabled = false
+      this.submitTarget.disabled = this.blockedValue
       this.submitTarget.textContent = this.submitLabel
     }
     window.addEventListener("pageshow", this.unlock)

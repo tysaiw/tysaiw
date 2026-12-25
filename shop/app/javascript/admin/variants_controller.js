@@ -151,7 +151,8 @@ export default class extends Controller {
 
   table() {
     const tracked = this.trackTarget.checked, sized = this.kind === "print"
-    const heads = [ "", "規格", "售價", "原價", "貨號", ...(tracked ? [ "庫存", "提醒" ] : []), ...(sized ? [ "寬 cm", "高 cm" ] : []), "" ]
+    const hidden = (text) => el("span", { class: "sr-only" }, text)
+    const heads = [ hidden("圖片"), "規格", "售價", "原價", "貨號", ...(tracked ? [ "庫存", "提醒" ] : []), ...(sized ? [ "寬 cm", "高 cm" ] : []), hidden("移除") ]
     const missing = this.combos().filter((combo) => this.excluded.has(this.key(combo))).length
     const body = this.rows.filter((row) => row.options.length).map((row, index) => el("tr", {},
       el("td", {}, ...this.common(row, index), this.picture(row)),

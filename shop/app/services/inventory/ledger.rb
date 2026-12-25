@@ -97,8 +97,8 @@ module Inventory
 
       with_locked_variant(variant) do |locked|
         if locked.on_hand + delta < locked.reserved
-          raise InsufficientStock.new([ { title: locked.full_title, requested: -delta, available: locked.available } ]),
-            "#{locked.full_title} 有 #{locked.reserved} 件被未付款訂單保留，庫存不能低於這個數量"
+          reason = locked.reserved.positive? ? "有 #{locked.reserved} 件被未付款訂單保留，庫存不能低於這個數量" : "現有 #{locked.on_hand} 件，不能減掉 #{-delta} 件"
+          raise InsufficientStock.new([ { title: locked.full_title, requested: -delta, available: locked.available } ]), "「#{locked.full_title}」#{reason}"
         end
         move!(locked, kind: delta.positive? ? "receive" : "adjust", on_hand: delta, user:, note:)
       end

@@ -13,7 +13,9 @@
 /* ── 基礎 ───────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: var(--base-size, 16px); -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
-body { margin: 0; background: var(--wall); color: var(--ink); font-family: var(--font-body); line-height: 1.75; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--wall); color: var(--ink); font-family: var(--font-body); line-height: 1.75; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+/* 內容不夠長時，頁尾也貼在畫面底部 */
+body > main { flex: 1 0 auto; width: 100%; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 p, li, dd, figcaption { text-wrap: pretty; }
@@ -64,6 +66,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .buttons-outline .button:not(.button--wide) { background: transparent; color: var(--fg); border-color: currentColor; }
 .buttons-underline .button:not(.button--wide):not(.button--small) { background: none; color: var(--fg); border: 0; border-bottom: 1px solid; border-radius: 0; padding-inline: 0; min-height: 2.4rem; }
 .button-row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+p + .button-row { margin-top: 1.5rem; }
 .link-button { background: none; border: 0; padding: .3rem 0; font-size: .875rem; color: var(--fg-soft); text-decoration: underline; text-underline-offset: .22em; }
 .link-button:hover { color: var(--fg); }
 
@@ -136,6 +139,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .wall-hero--left .wall-hero__room { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .wall-hero__text { margin: 1.4rem 0 2rem; max-width: 27rem; color: var(--fg-soft); }
 .wall-hero__hang { display: flex; align-items: flex-end; justify-content: center; gap: clamp(1rem, 2vw, 2rem); }
+.wall-hero__todo { justify-self: center; max-width: 22rem; padding: 3.5rem 2rem; border: 1px dashed var(--rule-strong); color: var(--fg-soft); }
 .wall-hero__hang .work img { width: auto; max-height: min(62vh, 44rem); }
 .wall-hero__hang .wall-label { flex: none; max-width: 12.5rem; margin-bottom: .25rem; }
 .height-m .wall-hero__room { min-height: 26rem; }
@@ -399,6 +403,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; m
 .panel { margin-top: 2.25rem; }
 .panel > legend, .panel > h2, .panel summary h2 { display: inline; font-family: var(--font-heading); font-weight: var(--heading-weight); font-size: 1.25rem; padding: 0; }
 .panel > legend { margin-bottom: .9rem; }
+.panel__lead { margin-bottom: 1.25rem; }
 .mini-lines li { display: grid; grid-template-columns: 3.75rem 1fr auto; gap: 1rem; align-items: center; padding: .6rem 0; }
 .mini-lines--large li { grid-template-columns: 5rem 1fr auto; border-top: 1px solid var(--rule); padding: .9rem 0; }
 .mini-lines__name { line-height: 1.5; }

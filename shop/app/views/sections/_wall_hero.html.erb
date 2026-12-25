@@ -14,6 +14,8 @@
         <% end %>
         <%= render "shared/wall_label", product: artwork %>
       </div>
+    <% elsif staff? %>
+      <p class="wall-hero__todo">上架一件有圖片的作品，就會掛在這面牆上。這段話只有登入後台的人看得到。</p>
     <% end %>
   </div>
 <% end %>

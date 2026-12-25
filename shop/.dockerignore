@@ -1,47 +1,31 @@
-# See https://docs.docker.com/engine/reference/builder/#dockerignore-file for more about ignoring files.
-
-# Ignore git directory.
+# 版本控制與開發用的檔案
 /.git/
 /.gitignore
-
-# Ignore bundler config.
-/.bundle
-
-# Ignore all environment files.
-/.env*
-
-# Ignore all default key files.
-/config/master.key
-/config/credentials/*.key
-
-# Ignore all logfiles and tempfiles.
-/log/*
-/tmp/*
-!/log/.keep
-!/tmp/.keep
-
-# Ignore pidfiles, but keep the directory.
-/tmp/pids/*
-!/tmp/pids/.keep
-
-# Ignore storage (uploaded files in development and any SQLite databases).
-/storage/*
-!/storage/.keep
-/tmp/storage/*
-!/tmp/storage/.keep
-
-# Ignore assets.
-/node_modules/
-/app/assets/builds/*
-!/app/assets/builds/.keep
-/public/assets
-
-# Ignore CI service files.
+/.gitattributes
 /.github
-
-# Ignore development files
+/.rubocop.yml
 /.devcontainer
-
-# Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+/compose*.yml
+/docs
+/README.md
+
+# 測試與模擬金流不進正式環境
+/test
+
+# 設定與金鑰
+/.env*
+/config/*.key
+/config/credentials*
+
+# 執行時產生的檔案
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+/node_modules

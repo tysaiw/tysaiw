@@ -126,7 +126,7 @@ input[type=checkbox], input[type=radio] { width: 1.05rem; height: 1.05rem; margi
 .inline-form .field { flex: 1 1 8rem; }
 
 /* ── 表格 ───────────────────────────── */
-.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.table-wrap { position: relative; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; }
 th { font-size: .8125rem; font-weight: 500; color: var(--soft); text-align: left; white-space: nowrap; }
 th, td { padding: .6rem .85rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -139,6 +139,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .cell-title small { display: block; color: var(--soft); font-weight: 400; }
 .cell-check { width: 2.4rem; padding-right: 0; }
 .table--plain th, .table--plain td { padding-inline: 0; }
+.table--plain .cell-title { min-width: 0; }
 .table--plain th + th, .table--plain td + td { padding-left: 1rem; }
 .thumb { flex: none; width: 3rem; height: 3rem; border-radius: 4px; background: var(--bg); overflow: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -158,7 +159,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .status--off::before { background: none; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: .85rem; }
-.toolbar form { display: flex; gap: .5rem; }
+.toolbar form { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
 .toolbar input[type=search] { width: min(18rem, 60vw); }
 .tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
 .tabs a { padding: .3rem .8rem; border-radius: 6px; text-decoration: none; color: var(--soft); }
@@ -335,7 +336,8 @@ details[open] > summary { margin-bottom: .85rem; }
 }
 .narrow { max-width: 44rem; }
 .role-card { margin-top: 1.25rem; }
-.scroll-x { overflow-x: auto; }
+/* relative：裡面的 .sr-only 是絕對定位，少了這個會把整頁撐寬 */
+.scroll-x { position: relative; overflow-x: auto; }
 .card > .message { margin: 1rem 0 0; }
 .split-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
 .split-list li:last-child { border-bottom: 0; }

@@ -72,7 +72,10 @@ module Payments
         ActiveRecord.after_all_transactions_commit { Orders::PaidJob.perform_later(order_id) }
       end
 
+      # 綠界會由伺服器和顧客的瀏覽器各送一次取號結果，第二次不用再寫紀錄和寄信
       def store_instructions
+        return :awaiting if @payment.status == "awaiting" && @payment.virtual_account == @result.virtual_account && @payment.store_code == @result.store_code
+
         @payment.update!(
           status: "awaiting", provider_trade_no: @result.provider_trade_no.presence || @payment.provider_trade_no, channel: @result.channel,
           bank_code: @result.bank_code, virtual_account: @result.virtual_account, store_code: @result.store_code,

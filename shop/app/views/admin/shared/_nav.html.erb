@@ -1,5 +1,5 @@
 <% counts = admin_counts %>
-<div class="side" id="side">
+<aside class="side" id="side" aria-label="選單與帳號">
   <div class="side__store">
     <strong><%= store.name %></strong>
     <%= link_to(store.open? ? "看商店" : "看商店（關閉中）", root_path, target: "_blank", rel: "noopener") %>
@@ -41,4 +41,4 @@
     <span class="muted"><%= current_user.role_label %></span>
     <%= button_to "登出", admin_session_path, method: :delete, class: "link-button" %>
   </div>
-</div>
+</aside>

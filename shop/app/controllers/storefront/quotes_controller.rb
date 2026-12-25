@@ -1,5 +1,6 @@
 module Storefront
-  # 報價連結。網址本身就是憑證，所以不載入第三方程式，也不讓網址隨 Referer 外流
+  # 報價連結。網址本身就是憑證，所以不載入第三方程式，也不讓網址隨 Referer 外流。
+  # 用 strict-origin 而不用 no-referrer：後者會讓瀏覽器送出 Origin: null，表單會被 CSRF 檢查擋掉。
   class QuotesController < BaseController
     include CheckoutFlow
 
@@ -21,7 +22,7 @@ module Storefront
 
     private
       def load_quote
-        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Referrer-Policy"] = "strict-origin"
         response.headers["Cache-Control"] = "no-store"
         @quote = Quote.find_by!(token: params[:token].to_s)
       end

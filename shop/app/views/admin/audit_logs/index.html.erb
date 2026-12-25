@@ -6,7 +6,7 @@
     <%= select_tag :user_id, options_for_select(@people, params[:user_id]), include_blank: "所有人", aria: { label: "使用者" } %><button class="button button--plain">篩選</button>
   <% end %>
 </div>
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="操作紀錄">
   <table>
     <thead><tr><th scope="col">時間</th><th scope="col">誰</th><th scope="col">動作</th><th scope="col">對象</th><th scope="col" class="hide-s">細節</th><th scope="col" class="hide-s">IP</th></tr></thead>
     <tbody>
