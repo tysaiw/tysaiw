@@ -9,6 +9,7 @@ import DirtyController from "admin/dirty_controller"
 import ImageFieldController from "admin/image_field_controller"
 import ImageListController from "admin/image_list_controller"
 import KindController from "admin/kind_controller"
+import LedgerController from "admin/ledger_controller"
 import LibraryController from "admin/library_controller"
 import MenuEditorController from "admin/menu_editor_controller"
 import ProductListController from "admin/product_list_controller"
@@ -30,6 +31,7 @@ application.register("dirty", DirtyController)
 application.register("image-field", ImageFieldController)
 application.register("image-list", ImageListController)
 application.register("kind", KindController)
+application.register("ledger", LedgerController)
 application.register("library", LibraryController)
 application.register("menu-editor", MenuEditorController)
 application.register("product-list", ProductListController)

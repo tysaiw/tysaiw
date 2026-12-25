@@ -54,7 +54,7 @@ module Payments
       end
 
       def settle_order
-        label = "#{@payment.provider_label}／#{@payment.method_label}"
+        label = @payment.full_label("／")
         if order.paid?
           order.flag!("重複付款：#{label} 又收到 #{@payment.amount} 元，請退還其中一筆")
           return

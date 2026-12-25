@@ -1,0 +1,44 @@
+<% ready = @integration.credentials.values_at("client_id", "client_secret").all?(&:present?) %>
+<section class="card" data-controller="copy">
+  <div class="card__head"><h2>1　連接 Google 帳號</h2><% if @integration.connected? %><%= status "已連接", "ok" %><% end %></div>
+  <% if @integration.expires_at %>
+    <div class="notice"><p><strong>這次的授權只能用到 <%= local_time(@integration.expires_at, "%m/%d") %></strong></p><p>Google Cloud 的 OAuth 同意畫面還停在「測試中」。到「目標對象」按「發布應用程式」，再回來按「重新連接」。</p></div>
+  <% end %>
+  <% if @integration.connected? && (missing = %w[ga4 search] - Array(@integration.config["granted"])).any? %>
+    <div class="notice"><p>授權時沒有勾選<%= missing.map { |scope| { "ga4" => "Google Analytics", "search" => "Search Console" }[scope] }.join("與") %>。要看那邊的數據，請重新連接並把兩個項目都勾起來。</p></div>
+  <% end %>
+  <div class="field">
+    <span class="field__label">已授權的重新導向 URI</span>
+    <div class="copy-row"><code class="code-block" data-copy-target="value"><%= admin_google_callback_url %></code><button type="button" class="button button--plain button--small" data-copy-target="button" data-action="copy#copy">複製</button></div>
+    <p class="field__hint">在 Google Cloud 建立用戶端時要貼這一串，差一個字都不行。</p>
+  </div>
+  <%= form_with url: admin_integration_path(@integration), method: :patch, class: "stack", autocomplete: "off" do %>
+    <%= secret_field @integration, "client_id", label: "用戶端 ID" %>
+    <%= secret_field @integration, "client_secret", label: "用戶端密鑰" %>
+    <div class="actions">
+      <button class="button <%= "button--plain" if ready %>">儲存</button>
+      <% if ready %><%= link_to @integration.connected? ? "重新連接" : "用 Google 帳號連接", admin_google_connect_path, class: "button #{"button--plain" if @integration.connected?}", data: { turbo: false, turbo_prefetch: false } %><% end %>
+    </div>
+  <% end %>
+</section>
+<%= form_with url: admin_integration_path(@integration), method: :patch, class: "stack", autocomplete: "off" do %>
+  <% if @integration.connected? %>
+    <section class="card">
+      <h2>2　選要看的資料</h2>
+      <%= target_field @integration, "ga4_property", options: "properties", label: "GA4 資源", hint: ("讀不到清單，可以直接填資源編號（GA4 的「管理」→「資源詳情」）" if @integration.options("properties").empty?), placeholder: "123456789" %>
+      <%= target_field @integration, "search_site", options: "sites", label: "Search Console 網站", hint: ("這個帳號底下還沒有驗證過的網站。先照右邊的說明驗證，再按「重新讀取清單」" if @integration.options("sites").empty?), placeholder: "sc-domain:example.com" %>
+      <% if @integration.config["ga4_time_zone"].present? && @integration.config["ga4_time_zone"] != "Asia/Taipei" %><p class="field__hint">GA4 資源的時區是 <%= @integration.config["ga4_time_zone"] %>，和商店差了幾個小時，每天的數字會對不齊。可以到 GA4 的資源設定改成台灣。</p><% end %>
+    </section>
+  <% end %>
+  <section class="card">
+    <h2><%= @integration.connected? ? "3" : "2" %>　網站上的追蹤碼</h2>
+    <div class="row row--2">
+      <div class="field"><%= label_tag "store_ga4_measurement_id", "GA4 評估 ID" %><%= text_field_tag "store[ga4_measurement_id]", @store.ga4_measurement_id, id: "store_ga4_measurement_id", class: "mono", placeholder: "G-XXXXXXXXXX", autocomplete: "off" %>
+        <p class="field__hint">填了才會開始記錄造訪與購買。連接後只有一個網站的話會自動填好。</p></div>
+      <%= secret_field @integration, "measurement_secret", label: "Measurement Protocol 密鑰（選填）", hint: "ATM、超商繳費是離開網站後才付的，填了這個，那些訂單才會算進 GA4。在 GA4 的「資料串流」→「Measurement Protocol API 密鑰」建立" %>
+    </div>
+    <div class="field"><%= label_tag "store_google_site_verification", "Search Console 驗證碼" %><%= text_field_tag "store[google_site_verification]", @store.google_site_verification, id: "store_google_site_verification", class: "mono", autocomplete: "off" %>
+      <p class="field__hint">選「HTML 標記」驗證時，只貼 content 裡面那一串。</p></div>
+  </section>
+  <div class="form-foot"><button class="button">儲存</button></div>
+<% end %>

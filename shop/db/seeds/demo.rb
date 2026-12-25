@@ -177,20 +177,22 @@ module DemoSeeds
     catalog[:asked].inquiries.create!(product_title: catalog[:asked].title, name: "Daniel", email: "daniel@example.com", message: "請問可以寄到新加坡嗎？", status: "closed", created_at: 9.days.ago)
   end
 
-  # GA4、Search Console、Meta 的示範數據，連上真的帳號後會被覆蓋
+  # GA4、Search Console、Meta 的示範數據。數據頁會標示這是示範，連上真的帳號、選好資源後就會清掉
   def metrics
+    Integration::CODES.each { |code| Integration.for(code).update!(config: { "demo" => true }) }
     random = Random.new(7)
     days = (0..89).map { |offset| Time.zone.today - 1 - offset }
     wave = ->(date) { 1 + 0.18 * Math.sin(date.yday / 7.0 * 2 * Math::PI) + 0.004 * (90 - (Time.zone.today - date).to_i) }
     MetricDay.store!("ga4", days.map { |date| sessions = (210 * wave.(date) * (0.85 + random.rand * 0.3)).round
       [ date, { sessions:, users: (sessions * 0.82).round, page_views: (sessions * 3.4).round, add_to_carts: (sessions * 0.07).round, checkouts: (sessions * 0.028).round } ] })
-    MetricDay.store!("gsc", days.map { |date| impressions = (2400 * wave.(date) * (0.85 + random.rand * 0.3)).round
+    MetricDay.store!("gsc", days.drop(2).map { |date| impressions = (2400 * wave.(date) * (0.85 + random.rand * 0.3)).round
       [ date, { impressions:, clicks: (impressions * (0.028 + random.rand * 0.008)).round, position: (13.5 - random.rand * 2).round(1) } ] })
     MetricDay.store!("meta", days.map { |date| spend = (720 * wave.(date) * (0.8 + random.rand * 0.4)).round; impressions = spend * 11
       [ date, { spend:, impressions:, clicks: (impressions * 0.014).round, purchases: (spend / 900.0 * (0.5 + random.rand)).round, purchase_value: (spend * (1.4 + random.rand * 1.8)).round } ] })
     { 28 => 1.0, 90 => 3.1, 7 => 0.26 }.each do |span, scale|
       MetricSnapshot.store!("ga4", "channels", span, [ [ "Paid Social", 1840, 9 ], [ "Organic Search", 1610, 12 ], [ "Direct", 1120, 7 ], [ "Organic Social", 860, 5 ], [ "Referral", 240, 1 ] ].map { |name, sessions, purchases| { name:, sessions: (sessions * scale).round, purchases: (purchases * scale).round } })
       MetricSnapshot.store!("gsc", "queries", span, [ [ "原作 油畫 購買", 184, 3900, 6.1 ], [ "客廳掛畫 尺寸", 162, 7200, 8.4 ], [ "基隆 油畫", 96, 1100, 3.2 ], [ "複製畫 推薦", 88, 6400, 11.8 ], [ "一面牆 藝廊", 74, 160, 1.1 ], [ "文旦 畫", 41, 690, 5.0 ], [ "掛畫高度", 38, 5200, 14.6 ], [ "水墨 竹 小品", 22, 480, 7.7 ] ].map { |name, clicks, impressions, position| { name:, clicks: (clicks * scale).round, impressions: (impressions * scale).round, position: } })
+      MetricSnapshot.store!("gsc", "openings", span, [ [ "複製畫 推薦", 88, 6400, 11.8 ], [ "掛畫高度", 38, 5200, 14.6 ], [ "客廳掛畫 尺寸", 162, 7200, 8.4 ], [ "無框畫 裱框 差別", 9, 2100, 18.3 ], [ "新居 送禮 畫", 6, 1300, 16.9 ] ].map { |name, clicks, impressions, position| { name:, clicks: (clicks * scale).round, impressions: (impressions * scale).round, position: } })
       MetricSnapshot.store!("gsc", "pages", span, [ [ "/collections/原作", 301, 8800, 7.0 ], [ "/", 188, 5400, 5.2 ], [ "/products/基隆外港-傍晚", 97, 1900, 4.8 ], [ "/collections/複製畫", 84, 5100, 12.2 ] ].map { |name, clicks, impressions, position| { name:, clicks: (clicks * scale).round, impressions: (impressions * scale).round, position: } })
       MetricSnapshot.store!("meta", "campaigns", span, [ [ "秋季原作", 11_800, 168_000, 2380, 11, 38_400 ], [ "複製畫常態", 6900, 92_000, 1210, 9, 17_600 ], [ "再行銷：看過沒買", 2400, 21_000, 460, 6, 14_900 ] ].map { |name, spend, impressions, clicks, purchases, value| { name:, spend: (spend * scale).round, impressions: (impressions * scale).round, clicks: (clicks * scale).round, purchases: (purchases * scale).round, purchase_value: (value * scale).round } })
     end

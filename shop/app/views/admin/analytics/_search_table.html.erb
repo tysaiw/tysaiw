@@ -1,0 +1,7 @@
+<%# locals: (rows:, name:) %>
+<div class="scroll-x">
+  <table class="table--plain">
+    <thead><tr><th scope="col"><%= name %></th><th scope="col" class="num">點擊</th><th scope="col" class="num">出現次數</th><th scope="col" class="num">平均排名</th></tr></thead>
+    <tbody><% rows.each do |row| %><tr><th scope="row" class="wrap-anywhere"><%= row["name"] %></th><td class="num"><%= number_with_delimiter(row["clicks"]) %></td><td class="num"><%= number_with_delimiter(row["impressions"]) %></td><td class="num"><%= row["position"] %></td></tr><% end %></tbody>
+  </table>
+</div>

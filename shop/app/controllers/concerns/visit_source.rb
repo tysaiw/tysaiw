@@ -30,7 +30,13 @@ module VisitSource
     def order_attribution
       visit_source.slice(*KEYS, "referrer", "landing", "at").merge({
         "fbp" => cookies[:_fbp].to_s[/\A[\w.\-]{1,120}\z/], "fbc" => cookies[:_fbc].to_s[/\A[\w.\-]{1,300}\z/],
-        "ga_client_id" => cookies[:_ga].to_s[/\AGA\d\.\d\.(\d+\.\d+)\z/, 1]
+        "ga_client_id" => cookies[:_ga].to_s[/\AGA\d\.\d\.(\d+\.\d+)\z/, 1], "ga_session_id" => ga_session_id
       }.compact)
+    end
+
+    # GA4 把這次造訪的編號放在 _ga_資源代碼 這個 cookie，新舊兩種格式都認得
+    def ga_session_id
+      stream = StoreSetting.current.ga4_measurement_id.to_s.delete_prefix("G-")
+      cookies["_ga_#{stream}"].to_s[/\AGS\d\.\d\.s?(\d{9,12})\b/, 1] if stream.present?
     end
 end

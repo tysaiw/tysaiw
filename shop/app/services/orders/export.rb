@@ -30,7 +30,7 @@ module Orders
           order.number, time(order.created_at), time(order.paid_at), order.state_label, order.customer_name, phone(order.phone), order.email, order.postal_code,
           [ order.city, order.district, order.address_line ].compact_blank.join, order.shipping_method_name, order.tracking_carrier, order.tracking_number,
           order.order_items.map { |item| "#{item.full_title} ×#{item.quantity}" }.join("；"), order.item_count, order.subtotal, order.shipping_fee, order.total, order.refunded_total,
-          ("#{payment.provider_label} #{payment.method_label}" if payment), payment&.provider_trade_no, order.invoice_type_label, order.invoice_carrier, order.invoice_tax_id,
+          payment&.full_label, payment&.provider_trade_no, order.invoice_type_label, order.invoice_carrier, order.invoice_tax_id,
           order.invoice_title, order.invoice_love_code, order.invoice_number, order.customer_note, order.internal_note
         ]
       end

@@ -15,13 +15,17 @@ class Payment < ApplicationRecord
 
   def paid? = status == "paid"
   def refundable_amount = paid? ? amount - refunded_amount - refunds.select(&:in_flight?).sum(&:amount) : 0
-  def status_label = STATUSES.fetch(status)
+  # 匯款沒有「取號」這一步，等的是顧客自己去轉帳
+  def status_label = provider == "bank_transfer" && status == "awaiting" ? "等待匯款" : STATUSES.fetch(status)
 
   def provider_label = provider == "manual" ? "人工登記" : Gateways.for(provider).label
   def method_label = provider == "manual" ? "匯款／其他" : Gateways.for(provider).method_label(payment_method)
   def offline? = provider != "manual" && Gateways.for(provider).offline?(payment_method)
+  def full_label(separator = " ") = [ provider_label, method_label ].uniq.join(separator)
+  # 刷卡這類當場付完、顧客會回到網站的付款
+  def online? = provider != "manual" && !offline?
   # ATM、超商與匯款收的款退不回去，只能另外匯給顧客再登記
-  def refundable_online? = provider != "manual" && !offline?
+  def refundable_online? = online?
   def gateway = PaymentProvider.find_by!(code: provider).gateway(test_mode: test_mode)
   def instructions? = virtual_account.present? || store_code.present?
 end

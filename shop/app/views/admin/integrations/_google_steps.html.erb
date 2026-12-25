@@ -1,0 +1,9 @@
+<ol class="steps">
+  <li><span>到 <%= link_to "Google Cloud", "https://console.cloud.google.com/projectcreate", target: "_blank", rel: "noopener" %> 建立一個專案，名稱隨意。</span></li>
+  <li><span>啟用三個 API：<%= link_to "Analytics Data API", "https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com", target: "_blank", rel: "noopener" %>、<%= link_to "Analytics Admin API", "https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com", target: "_blank", rel: "noopener" %>、<%= link_to "Search Console API", "https://console.cloud.google.com/apis/library/searchconsole.googleapis.com", target: "_blank", rel: "noopener" %>。</span></li>
+  <li><span>在 <%= link_to "Google 驗證平台", "https://console.cloud.google.com/auth/overview", target: "_blank", rel: "noopener" %>填好應用程式名稱，目標對象選「外部」，然後按「發布應用程式」。沒有發布的話，授權七天就會失效。</span></li>
+  <li><span>在「用戶端」新增一個，類型選「網頁應用程式」，把左邊的重新導向 URI 貼進去，再把拿到的用戶端 ID 與密鑰貼回來。</span></li>
+  <li><span>按「用 Google 帳號連接」，選有權限看 GA4 與 Search Console 的帳號，兩個項目都勾起來。畫面會提醒應用程式未經驗證，因為那是你自己剛建的，按「進階」就能繼續。</span></li>
+</ol>
+<h3>網站還沒加進 Search Console</h3>
+<p class="section-note">到 <%= link_to "Search Console", "https://search.google.com/search-console", target: "_blank", rel: "noopener" %> 新增資源，選「網址前置字元」並填 <%= root_url %>，用「HTML 標記」驗證：把代碼貼到左邊存檔，再回去按驗證。通過後在「Sitemap」提交 <%= sitemap_url %>。</p>

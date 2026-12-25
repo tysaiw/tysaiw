@@ -1,0 +1,20 @@
+<%= page_head "Google 與 Meta", note: "連接之後，流量、搜尋與廣告的數字每天更新兩次，和訂單放在一起看。只會讀取，不會改動你帳號裡的任何東西。" do %>
+  <% if can?(:analytics) %><%= link_to "看數據", admin_analytics_path, class: "button button--plain" %><% end %>
+<% end %>
+<ul class="provider-list">
+  <% { "google" => [ "Google", "GA4 的造訪與轉換、Search Console 的搜尋字與排名" ], "meta" => [ "Meta", "Facebook 與 Instagram 廣告的花費與成效、回傳實際付款的訂單" ] }.each do |code, (name, note)| %>
+    <% integration = @integrations.find { |item| item.code == code } %>
+    <li class="card">
+      <div class="provider-list__main">
+        <h2><%= link_to name, edit_admin_integration_path(integration) %></h2>
+        <p class="muted"><%= note %></p>
+      </div>
+      <div class="provider-list__state">
+        <%= integration_state integration %>
+        <% if integration.last_error.present? %><small class="danger-text"><%= integration.last_error %></small>
+        <% elsif integration.last_synced_at %><small class="muted">上次更新 <%= local_time(integration.last_synced_at, "%m/%d %H:%M") %></small><% end %>
+      </div>
+      <%= link_to integration.connected? ? "管理" : "開始設定", edit_admin_integration_path(integration), class: "button #{"button--plain" if integration.connected?}" %>
+    </li>
+  <% end %>
+</ul>

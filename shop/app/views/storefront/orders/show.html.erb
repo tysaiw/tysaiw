@@ -88,7 +88,4 @@
     </div>
   </div>
 </section>
-<% if @purchase_event %>
-  <% @tracking_event = { name: "purchase", currency: "TWD", value: @order.total, transaction_id: @order.number, event_id: "purchase-#{@order.number}", shipping: @order.shipping_fee,
-    items: @order.order_items.map { |item| { item_id: item.sku.presence || item.product&.slug || item.title, item_name: item.title, item_variant: item.variant_title.presence, price: item.unit_price, quantity: item.quantity }.compact } } %>
-<% end %>
+<% @tracking_event = Analytics::Purchase.new(@order).for_browser if @purchase_event %>

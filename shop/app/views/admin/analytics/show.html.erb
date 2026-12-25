@@ -1,0 +1,159 @@
+<% report = @report; days = report.days; demo = @integrations.any? { |integration| integration.config["demo"] && !integration.ready? } %>
+<%= page_head "數據" do %>
+  <%= filter_tabs Analytics::Report::SPANS, param: :days, current: days.to_s %>
+<% end %>
+<% if demo %>
+  <div class="notice notice--row"><p>造訪、搜尋與廣告是示範數據。連接 GA4、Search Console 與 Meta 之後，會換成你自己的。</p><% if can?(:settings) %><%= link_to "去連接", admin_integrations_path, class: "button button--plain button--small" %><% end %></div>
+<% end %>
+
+<% chart = ledger_data(report); drawn = chart[:rows].pluck(:key) %>
+<section class="card ledger" data-controller="ledger">
+  <%= json_data chart, data: { ledger_target: "source" } %>
+  <div class="ledger__head">
+    <h2 data-ledger-target="when"><%= report.range.begin.strftime("%-m/%-d") %> 到 <%= report.range.end.strftime("%-m/%-d") %></h2>
+    <p class="section-note">指到圖上看單日，也可以用左右鍵</p>
+  </div>
+  <div class="ledger__rows" tabindex="0" role="group" aria-label="每日走勢。按左右鍵逐日查看，下方有完整表格" data-ledger-target="surface" data-action="pointermove->ledger#move pointerdown->ledger#move pointerleave->ledger#leave keydown->ledger#step blur->ledger#leave">
+    <%= render "ledger_row", key: "revenue", title: "營收", value: ledger_amount(report.total(report.revenue)), change: change_text(report.change(report.revenue), days), drawn: true,
+      note: "#{report.total(report.orders)} 張訂單#{"，平均 #{money(report.average_order)}" if report.average_order}" %>
+    <%= render "ledger_row", key: "spend", title: "Meta 廣告花費", value: ledger_amount(report.total(report.spend), report.spend_currency), change: change_text(report.change(report.spend), days), drawn: drawn.include?("spend"),
+      note: ("每花 1 元，全店收進 #{report.revenue_per_spend.round(1)} 元" if report.revenue_per_spend), missing: "還沒有 Meta 廣告的資料", integration: "meta" %>
+    <%= render "ledger_row", key: "sessions", title: "造訪", value: number_with_delimiter(report.total(report.sessions)), change: change_text(report.change(report.sessions), days), drawn: drawn.include?("sessions"),
+      note: ("每 100 次造訪成交 #{(report.conversion_rate * 100).round(2)} 筆" if report.conversion_rate), missing: "還沒有 GA4 的資料", integration: "google" %>
+    <% last = report.clicks.last_day(report.range) %>
+    <%= render "ledger_row", key: "clicks", title: "Google 搜尋點擊", value: number_with_delimiter(report.total(report.clicks)), change: change_text(report.change(report.clicks), days), drawn: drawn.include?("clicks"),
+      note: "在搜尋結果出現 #{number_with_delimiter(report.total(report.impressions).to_i)} 次#{"，資料到 #{last.strftime("%-m/%-d")}" if last && last < report.range.end}", missing: "還沒有 Search Console 的資料", integration: "google" %>
+    <div class="ledger__row ledger__row--axis"><div></div><div class="ledger__axis" data-ledger-target="axis"></div></div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-ledger-target="live"></p>
+  <details class="table-view">
+    <summary>看每天的數字</summary>
+    <div class="scroll-x table-view__body">
+      <table class="table--plain">
+        <thead><tr><th scope="col">日期</th><th scope="col" class="num">營收</th><th scope="col" class="num">訂單</th><% if drawn.include?("spend") %><th scope="col" class="num">廣告花費</th><% end %><% if drawn.include?("sessions") %><th scope="col" class="num">造訪</th><% end %><% if drawn.include?("clicks") %><th scope="col" class="num">搜尋點擊</th><% end %></tr></thead>
+        <tbody>
+          <% rows = chart[:rows].index_by { |row| row[:key] } %>
+          <% report.range.to_a.each_with_index.reverse_each do |date, index| %>
+            <tr><th scope="row"><%= date.strftime("%-m/%-d") %>（<%= %w[日 一 二 三 四 五 六][date.wday] %>）</th>
+              <td class="num"><%= money(rows["revenue"][:values][index]) %></td><td class="num"><%= rows["revenue"][:orders][index] %></td>
+              <% if drawn.include?("spend") %><td class="num"><%= amount(rows["spend"][:values][index], report.spend_currency) %></td><% end %>
+              <% if drawn.include?("sessions") %><td class="num"><%= number_with_delimiter(rows["sessions"][:values][index]) || "—" %></td><% end %>
+              <% if drawn.include?("clicks") %><td class="num"><%= number_with_delimiter(rows["clicks"][:values][index]) || "—" %></td><% end %></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<div class="columns columns--wide analytics-grid">
+  <div class="stack">
+    <section class="card">
+      <h2>訂單從哪裡來</h2>
+      <p class="section-note">依客人下單前 30 天內點進來的連結判斷，金額是實際收到的款項。</p>
+      <% if report.order_sources.any? %>
+        <% top = report.order_sources.map(&:last).max.to_f %>
+        <table class="table--plain bar-table">
+          <thead><tr><th scope="col">來源</th><th scope="col" class="num">訂單</th><th scope="col" class="num">營收</th></tr></thead>
+          <tbody><% report.order_sources.each do |name, count, revenue| %><tr><th scope="row"><%= name %><%= share_bar top.zero? ? 0 : revenue / top %></th><td class="num"><%= count %></td><td class="num"><%= money(revenue) %></td></tr><% end %></tbody>
+        </table>
+      <% else %><p class="muted">這段期間沒有付款的訂單。</p><% end %>
+    </section>
+
+    <section class="card">
+      <h2>賣得最好的</h2>
+      <% if report.products.any? %>
+        <table class="table--plain">
+          <thead><tr><th scope="col">商品</th><th scope="col" class="num">件數</th><th scope="col" class="num">金額</th></tr></thead>
+          <tbody>
+            <% report.products.each do |id, title, count, sum| %>
+              <% product = @products[id] %>
+              <tr><th scope="row"><div class="cell-title"><%= thumb product&.cover %><span><%= product && can?(:catalog) ? link_to(title, edit_admin_product_path(product)) : title %></span></div></th><td class="num"><%= number_with_delimiter(count) %></td><td class="num"><%= money(sum) %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+        <p class="section-note">商品金額，不含運費，也還沒扣掉退款。</p>
+      <% else %><p class="muted">這段期間沒有賣出商品。</p><% end %>
+    </section>
+  </div>
+
+  <div class="stack">
+    <% if report.funnel %>
+      <section class="card">
+        <h2>從逛到買</h2>
+        <% first = report.funnel.first.last.to_f %>
+        <ol class="funnel">
+          <% report.funnel.each do |name, count| %><li><span><%= name %></span><strong><%= number_with_delimiter(count) %></strong><small><%= first.zero? ? "—" : percent(count / first, digits: 1) %></small><%= share_bar first.zero? ? 0 : count / first %></li><% end %>
+        </ol>
+        <p class="section-note">前三步來自 GA4，付款完成是實際訂單。</p>
+      </section>
+    <% end %>
+    <% kinds = report.revenue_by_kind %>
+    <% if kinds.any? %>
+      <section class="card">
+        <h2>賣的是什麼</h2>
+        <%= split_bar kinds %>
+        <dl class="split-legend"><% kinds.each do |kind, name, sum| %><div><dt><i class="kind-<%= kind %>"></i><%= name %></dt><dd><%= money(sum) %><small><%= percent(sum / kinds.sum(&:last).to_f, digits: 0) %></small></dd></div><% end %></dl>
+      </section>
+    <% end %>
+    <section class="card">
+      <h2>詢價</h2>
+      <dl class="facts"><div><dt>收到</dt><dd><%= report.inquiries[:received] %> 則</dd></div><div><dt>已報價</dt><dd><%= report.inquiries[:quoted] %> 則</dd></div><div><dt>已成交</dt><dd><%= report.inquiries[:won] %> 則</dd></div></dl>
+    </section>
+  </div>
+</div>
+
+<% queries, openings, pages = %w[queries openings pages].map { |kind| report.snapshot("gsc", kind) } %>
+<% if queries.any? %>
+  <h2 class="part-title">Google 搜尋</h2>
+  <div class="columns columns--even">
+    <section class="card">
+      <h3>大家搜尋什麼點進來</h3>
+      <%= render "search_table", rows: queries.first(10), name: "搜尋字" %>
+    </section>
+    <div class="stack">
+      <% if openings.any? %>
+        <section class="card">
+          <h3>很多人看到，但很少人點</h3>
+          <p class="section-note">這些字已經找得到你，只是排在後面。把它們寫進商品標題、說明或頁面文章，最容易往前。</p>
+          <%= render "search_table", rows: openings.first(6), name: "搜尋字" %>
+        </section>
+      <% end %>
+      <% if pages.any? %><section class="card"><h3>從搜尋進來最多的頁面</h3><%= render "search_table", rows: pages.first(6).map { |row| row.merge("name" => CGI.unescape(row["name"])) }, name: "頁面" %></section><% end %>
+    </div>
+  </div>
+<% end %>
+
+<% campaigns, channels = report.snapshot("meta", "campaigns"), report.snapshot("ga4", "channels") %>
+<% if campaigns.any? %>
+  <h2 class="part-title">Meta 廣告</h2>
+  <section class="card">
+    <% claimed = campaigns.sum { |row| row["purchases"] } %>
+    <p>Meta 說這段期間帶來 <strong><%= number_with_delimiter(claimed) %></strong> 筆購買；我們收到的訂單裡，從 Facebook 或 Instagram 進站的有 <strong><%= number_with_delimiter(report.orders_from_meta) %></strong> 筆。<span class="muted">兩邊算法不同：Meta 會把看過廣告、之後自己來買的也算進去。</span></p>
+    <div class="scroll-x">
+      <table class="table--plain">
+        <thead><tr><th scope="col">行銷活動</th><th scope="col" class="num">花費</th><th scope="col" class="num">連結點擊</th><th scope="col" class="num">每次點擊</th><th scope="col" class="num">購買</th><th scope="col" class="num">購買金額</th><th scope="col" class="num">投報比</th></tr></thead>
+        <tbody>
+          <% campaigns.each do |row| %>
+            <tr><th scope="row"><%= row["name"] %></th><td class="num"><%= amount(row["spend"], report.spend_currency) %></td><td class="num"><%= number_with_delimiter(row["clicks"]) %></td>
+              <td class="num"><%= row["clicks"].positive? ? amount((row["spend"] / row["clicks"].to_f).round, report.spend_currency) : "—" %></td><td class="num"><%= number_with_delimiter(row["purchases"]) %></td><td class="num"><%= amount(row["purchase_value"], report.spend_currency) %></td>
+              <td class="num"><%= row["spend"].positive? ? (row["purchase_value"] / row["spend"].to_f).round(1) : "—" %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">這張表的購買、金額與投報比都是 Meta 自己的算法。</p>
+  </section>
+<% end %>
+<% if channels.any? %>
+  <h2 class="part-title">流量管道</h2>
+  <section class="card">
+    <% top = channels.map { |row| row["sessions"] }.max.to_f %>
+    <table class="table--plain bar-table">
+      <thead><tr><th scope="col">管道</th><th scope="col" class="num">造訪</th><th scope="col" class="num">購買</th><th scope="col" class="num">轉換率</th></tr></thead>
+      <tbody><% channels.each do |row| %><tr><th scope="row"><%= channel_name(row["name"]) %><%= share_bar top.zero? ? 0 : row["sessions"] / top %></th><td class="num"><%= number_with_delimiter(row["sessions"]) %></td><td class="num"><%= number_with_delimiter(row["purchases"]) %></td><td class="num"><%= row["sessions"].positive? ? percent(row["purchases"] / row["sessions"].to_f, digits: 2) : "—" %></td></tr><% end %></tbody>
+    </table>
+    <p class="section-note">GA4 的統計。客人擋掉追蹤時 GA4 看不到，所以購買數會比實際訂單少。</p>
+  </section>
+<% end %>
+<p class="section-note analytics-foot"><%= [ sync_note(report, "ga4", "GA4"), sync_note(report, "gsc", "Search Console"), sync_note(report, "meta", "Meta") ].join("，") %>。<% if can?(:settings) %><%= link_to "管理連接", admin_integrations_path %><% end %></p>

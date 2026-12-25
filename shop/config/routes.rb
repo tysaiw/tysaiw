@@ -112,6 +112,8 @@ Rails.application.routes.draw do
     resources :pages, param: :slug, except: %i[show]
 
     get "analytics" => "analytics#show", as: :analytics
+    get "integrations/google/connect" => "google_connections#new", as: :google_connect
+    get "integrations/google/callback" => "google_connections#create", as: :google_callback
     resources :integrations, only: %i[index edit update destroy], param: :code do
       member do
         post :check

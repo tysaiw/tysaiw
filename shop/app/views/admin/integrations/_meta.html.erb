@@ -1,0 +1,31 @@
+<%= form_with url: admin_integration_path(@integration), method: :patch, class: "card", autocomplete: "off" do %>
+  <div class="card__head"><h2>1　連接 Meta</h2><% if @integration.connected? %><%= status "已連接", "ok" %><% end %></div>
+  <%= secret_field @integration, "access_token", label: "系統用戶的存取權杖", hint: "照右邊的說明產生。只需要 ads_read 權限，有效期限選「永不到期」" %>
+  <div class="actions"><button class="button <%= "button--plain" if @integration.connected? %>" name="connect" value="1">儲存並測試</button></div>
+<% end %>
+<%= form_with url: admin_integration_path(@integration), method: :patch, class: "stack", autocomplete: "off" do %>
+  <section class="card">
+    <h2>2　廣告帳號與像素</h2>
+    <% if @integration.connected? %>
+      <%= target_field @integration, "ad_account", options: "accounts", label: "廣告帳號", hint: ("讀不到清單，可以直接填廣告帳號編號" if @integration.options("accounts").empty?), placeholder: "1234567890" %>
+      <% if @integration.config["currency"].present? && @integration.config["currency"] != "TWD" %><p class="field__hint">這個廣告帳號用 <%= @integration.config["currency"] %> 計價，花費沒辦法直接和營收相除，數據頁就不會顯示投報比。</p><% end %>
+    <% end %>
+    <div class="field">
+      <%= label_tag "store_meta_pixel_id", "像素編號" %>
+      <%= text_field_tag "store[meta_pixel_id]", @store.meta_pixel_id, id: "store_meta_pixel_id", class: "mono", inputmode: "numeric", autocomplete: "off", list: "pixel-list" %>
+      <datalist id="pixel-list"><% @integration.options("pixels").each do |id, name| %><option value="<%= id %>"><%= name %></option><% end %></datalist>
+      <p class="field__hint">填了之後，網站會開始記錄瀏覽、加入購物車與購買。Meta 現在也把它叫做「資料集」。</p>
+    </div>
+  </section>
+  <% if @integration.connected? %>
+    <section class="card">
+      <h2>3　回傳實際付款的訂單</h2>
+      <%= hidden_field_tag "config[send_purchases]", "0", id: nil %>
+      <label class="check"><%= check_box_tag "config[send_purchases]", "1", @integration.config["send_purchases"] == true, id: nil %>
+        <span>付款成功後，由伺服器回傳給 Meta<small>瀏覽器擋追蹤、或客人用 ATM 與超商付款時，像素都收不到購買，廣告就少算成效。Email 與電話會先經過雜湊再送出，請在隱私權政策寫明會用於廣告成效衡量。</small></span></label>
+      <div class="field"><%= label_tag "config_test_event_code", "測試事件代碼（選填）" %><%= text_field_tag "config[test_event_code]", @integration.config["test_event_code"], id: "config_test_event_code", class: "mono", placeholder: "TEST12345", autocomplete: "off" %>
+        <p class="field__hint">在事件管理工具的「測試事件」可以看到。測完要清空，不然正式訂單不會計入成效。</p></div>
+    </section>
+  <% end %>
+  <div class="form-foot"><button class="button">儲存</button></div>
+<% end %>

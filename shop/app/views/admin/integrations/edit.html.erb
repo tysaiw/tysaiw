@@ -1,0 +1,33 @@
+<%= page_head @integration.label, back: [ "Google 與 Meta", admin_integrations_path ] do %><%= integration_state @integration %><% end %>
+<div class="columns columns--wide">
+  <div class="stack">
+    <% if [ @integration, @store ].any? { |record| record.errors.any? } %>
+      <div class="form-errors" role="alert"><p>沒有儲存，請修改以下地方：</p><ul><% [ @integration, @store ].flat_map { |record| record.errors.full_messages }.each do |message| %><li><%= message %></li><% end %></ul></div>
+    <% elsif @integration.last_error.present? %>
+      <div class="notice notice--bad"><p><strong>上次讀取時出了問題</strong></p><p><%= @integration.last_error %></p></div>
+    <% end %>
+    <%= render @integration.code %>
+  </div>
+  <div class="stack">
+    <% if @integration.connected? %>
+      <section class="card">
+        <h2>更新狀況</h2>
+        <dl class="facts">
+          <div><dt>上次更新</dt><dd><%= @integration.last_synced_at ? local_time(@integration.last_synced_at) : "還沒更新過" %></dd></div>
+          <% if (sent = @integration.config["last_purchase"]) %>
+            <div><dt>回傳購買</dt><dd><%= status sent["ok"] ? "成功" : "失敗", sent["ok"] ? "ok" : "bad" %>　<%= sent["number"] %><br><small class="muted"><%= [ local_time(Time.zone.parse(sent["at"]), "%m/%d %H:%M"), sent["message"] ].compact.join("　") %></small></dd></div>
+          <% end %>
+        </dl>
+        <div class="actions">
+          <% if @integration.ready? %><%= button_to "立即更新", sync_admin_integration_path(@integration), class: "button button--plain" %><% end %>
+          <%= button_to "重新讀取清單", check_admin_integration_path(@integration), class: "button button--plain" %>
+        </div>
+        <%= button_to "中斷連接", admin_integration_path(@integration), method: :delete, class: "link-button danger-text", form: { data: { turbo_confirm: "中斷 #{@integration.label} 的連接？存在這裡的授權會刪除，之後不再更新。已經抓回來的數據會留著。" } } %>
+      </section>
+    <% end %>
+    <section class="card">
+      <h2>怎麼設定</h2>
+      <%= render "#{@integration.code}_steps" %>
+    </section>
+  </div>
+</div>

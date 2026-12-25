@@ -1,0 +1,13 @@
+<%# locals: (key:, title:, value:, change:, drawn:, note: nil, missing: nil, integration: nil) %>
+<div class="ledger__row ledger__row--<%= key %>">
+  <div class="ledger__figure">
+    <h3><%= title %></h3>
+    <% if drawn %>
+      <p class="ledger__value" data-ledger-target="value"><%= value.presence || "—" %></p>
+      <p class="ledger__note" data-ledger-target="aside"><%= safe_join([ change, note ].compact_blank, tag.br) %></p>
+    <% else %>
+      <p class="ledger__note"><%= missing %>。<% if can?(:settings) %><%= link_to "去連接", edit_admin_integration_path(code: integration) %><% end %></p>
+    <% end %>
+  </div>
+  <% if drawn %><div class="ledger__plot" data-ledger-target="plot"></div><% else %><div class="ledger__plot ledger__plot--missing"></div><% end %>
+</div>
