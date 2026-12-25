@@ -177,8 +177,8 @@ class PaymentsTest < ActiveSupport::TestCase
   private
     def stub_query(status)
       stub_request(:post, /QueryTradeInfo/).to_return do
-        body = PaymentSimulator::Payloads.ecpay_sign("MerchantTradeNo" => @payment.merchant_trade_no, "TradeNo" => "T9", "TradeAmt" => @payment.amount, "TradeStatus" => status, "PaymentDate" => "2026/12/25 10:00:00")
-        { body: URI.encode_www_form(body) }
+        body = PaymentSimulator::Payloads.ecpay_text("MerchantTradeNo" => @payment.merchant_trade_no, "TradeNo" => "T9", "TradeAmt" => @payment.amount, "TradeStatus" => status, "PaymentDate" => "2026/12/25 10:00:00")
+        { body: }
       end
     end
 end

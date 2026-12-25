@@ -108,8 +108,9 @@ module Admin
         stub_request(:post, /QueryTradeInfo/).to_return do |request|
           merchant = URI.decode_www_form(request.body).to_h["MerchantID"]
           keys = merchant == LIVE[:merchant_id] ? LIVE.values_at(:hash_key, :hash_iv) : Factories::ECPAY.values_at("hash_key", "hash_iv")
-          fields = { "MerchantID" => merchant, "MerchantTradeNo" => "", "TradeStatus" => "10200047", "TradeAmt" => "0" }
-          { body: URI.encode_www_form(fields.merge("CheckMacValue" => sign ? Gateways::Ecpay.check_mac_value(fields, *keys) : "0" * 64)) }
+          fields = { "MerchantID" => merchant, "MerchantTradeNo" => "", "TradeStatus" => "10200047", "TradeAmt" => "0", "ItemName" => "" }
+          fields["CheckMacValue"] = sign ? Gateways::Ecpay.check_mac_value(fields, *keys) : "0" * 64
+          { body: fields.map { |key, value| "#{key}=#{value}" }.join("&") }
         end
       end
   end

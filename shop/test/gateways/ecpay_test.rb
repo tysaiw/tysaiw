@@ -56,11 +56,27 @@ class EcpayTest < ActiveSupport::TestCase
     assert_equal 23, result.pay_before.hour
   end
 
+  # 從綠界測試站實際收到的回應，一個字都沒改。值沒有做網址編碼，用標準方式解碼會失敗
+  REAL_QUERY = "AlipayID=&AlipayTradeNo=&amount=&ATMAccBank=&ATMAccNo=&auth_code=&card4no=&card6no=&CustomField1=&CustomField2=&CustomField3=&" \
+    "CustomField4=&eci=&ExecTimes=&Frequency=&gwsr=&HandlingCharge=26&ItemName=訂單 261225-QWUVW&MerchantID=3002607&MerchantTradeNo=261225QWUVW01JJJS&" \
+    "PayFrom=&PaymentDate=&PaymentNo=LLL26359186193&PaymentType=CVS_CVS&PaymentTypeChargeFee=26&PeriodAmount=&PeriodType=&process_date=&red_dan=&" \
+    "red_de_amt=&red_ok_amt=&red_yet=&staed=&stage=&stast=&StoreID=&TenpayTradeNo=&TotalSuccessAmount=&TotalSuccessTimes=&TradeAmt=800&" \
+    "TradeDate=2026/12/25 18:30:37&TradeNo=2612251830371293&TradeStatus=0&WebATMAccBank=&WebATMAccNo=&WebATMBankName=&" \
+    "CheckMacValue=9BB9C552D851EE43CFD2D95F93D69EA5DDCEAAF2AC1726E034C28B0740C5DD51".freeze
+
+  test "讀得懂綠界真正的查詢回應，被改過就拒收" do
+    payment = Payment.new(merchant_trade_no: "261225QWUVW01JJJS")
+    stub_request(:post, /QueryTradeInfo/).to_return({ body: REAL_QUERY }, { body: REAL_QUERY.sub("TradeStatus=0", "TradeStatus=1") })
+    result = @gateway.query(payment)
+    assert_equal [ :pending, 800, "2612251830371293", "CVS_CVS" ], [ result.outcome, result.amount, result.provider_trade_no, result.channel ]
+    assert_raises(Gateways::InvalidSignature) { @gateway.query(payment) }
+  end
+
   test "測試連線成功與金鑰錯誤" do
     reply = PaymentSimulator::Payloads
     enable_provider("ecpay")
     stub_request(:post, "https://payment-stage.ecpay.com.tw/Cashier/QueryTradeInfo/V5")
-      .to_return(body: URI.encode_www_form(reply.ecpay_sign("MerchantTradeNo" => "", "TradeAmt" => "0", "TradeStatus" => "10200047")))
+      .to_return(body: reply.ecpay_text("MerchantTradeNo" => "", "TradeAmt" => "0", "TradeStatus" => "10200047"))
     assert_match "金鑰正確", @gateway.check
 
     stub_request(:post, "https://payment-stage.ecpay.com.tw/Cashier/QueryTradeInfo/V5").to_return(body: "0|CheckMacValue Error")

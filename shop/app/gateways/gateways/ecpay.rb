@@ -206,10 +206,9 @@ module Gateways
         raise Rejected.new("綠界拒絕退款：#{response["RtnMsg"].presence || response["RtnCode"] || "沒有說明"}", code: response["RtnCode"])
       end
 
+      # 綠界的回應長得像網址參數，但值沒有編碼：中文、空白、加號都是原樣，不能用標準的方式解碼
       def parse_body(body)
-        URI.decode_www_form(body.to_s.strip).to_h
-      rescue ArgumentError
-        {}
+        body.to_s.strip.split("&").to_h { |pair| pair.partition("=").values_at(0, 2) }
       end
 
       # ATM 只給日期，代表當天 23:59 前有效

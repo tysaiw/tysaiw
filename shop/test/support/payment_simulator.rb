@@ -52,6 +52,11 @@ module PaymentSimulator
       signed.merge("CheckMacValue" => Gateways::Ecpay.check_mac_value(signed, credentials["hash_key"], credentials["hash_iv"]))
     end
 
+    # 綠界主動查詢的回應：值不做網址編碼，品名的中文與空白都是原樣
+    def ecpay_text(fields)
+      ecpay_sign({ "ItemName" => "訂單 #{fields["MerchantTradeNo"]}", "PaymentDate" => "" }.merge(fields)).map { |key, value| "#{key}=#{value}" }.join("&")
+    end
+
     def ecpay_result(trade, code: "1", message: "交易成功", simulated: "0")
       ecpay_sign("MerchantTradeNo" => trade.number, "StoreID" => "", "RtnCode" => code, "RtnMsg" => message, "TradeNo" => trade.trade_no,
         "TradeAmt" => trade.amount, "PaymentDate" => (trade.paid_at || Time.current).strftime("%Y/%m/%d %H:%M:%S"), "PaymentType" => "Credit_CreditCard",
@@ -120,7 +125,7 @@ module PaymentSimulator
 
       row = trade ? { "MerchantTradeNo" => trade.number, "TradeNo" => trade.trade_no, "TradeAmt" => trade.amount, "TradeStatus" => trade.paid? ? "1" : "0",
         "PaymentDate" => trade.paid_at&.strftime("%Y/%m/%d %H:%M:%S"), "PaymentType" => "Credit_CreditCard" } : { "MerchantTradeNo" => "", "TradeNo" => "", "TradeAmt" => "0", "TradeStatus" => "10200047" }
-      URI.encode_www_form(Payloads.ecpay_sign(row))
+      Payloads.ecpay_text(row)
     end
 
     def newebpay(path, fields)
