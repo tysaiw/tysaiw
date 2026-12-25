@@ -1,5 +1,7 @@
 module Storefront
   class OrdersController < BaseController
+    # 這一頁有收件地址。只有剛付完款那一次載入追蹤程式，用來記錄購買
+    without_tracking unless: -> { params[:paid] == "1" }
     skip_before_action :ensure_store_open
     before_action :load_order
     rate_limit to: 60, within: 1.minute, only: :status, with: :too_many_requests

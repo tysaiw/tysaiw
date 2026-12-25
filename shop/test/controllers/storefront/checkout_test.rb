@@ -32,6 +32,24 @@ module Storefront
       assert_select ".cart-line", 0
     end
 
+    test "訂單頁只在剛付完款那一次載入追蹤程式" do
+      StoreSetting.current.update!(ga4_measurement_id: "G-ABC123DEF4", meta_pixel_id: "1234567890123")
+      add_to_cart(@shirt, options: %w[S 白])
+      submit_checkout(expected_total: 1400)
+      order = Order.last
+      Payments::Apply.call(order.payments.last, Gateways::Result.new(outcome: :paid, merchant_trade_no: order.payments.last.merchant_trade_no, amount: 1400))
+      order.update_columns(test: false)
+
+      get order_path(order, paid: 1)
+      event = JSON.parse(css_select("#tracking").text)["event"]
+      assert_equal [ "purchase", 1400, order.number ], event.values_at("name", "value", "transaction_id")
+      assert_no_match(/#{order.email}|#{order.phone}/, event.to_json)
+
+      get order_path(order)
+      assert_select "#tracking", 0
+      assert_no_match(/googletagmanager|facebook/, response.headers["Content-Security-Policy"])
+    end
+
     test "竄改金額、改掉價格或賣完，都不會用舊資料成立訂單" do
       add_to_cart(@shirt, options: %w[S 藍])
       assert_no_difference("Order.count") { submit_checkout(expected_total: 1) }

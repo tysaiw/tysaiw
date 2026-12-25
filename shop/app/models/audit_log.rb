@@ -2,7 +2,7 @@
 class AuditLog < ApplicationRecord
   # 每個動作都要在這裡有名稱。寫錯字會直接存不進去，不會留下看不懂的紀錄
   ACTIONS = {
-    "session.created" => "登入", "session.failed" => "登入失敗", "session.revoked" => "登出其他裝置", "elevation.failed" => "密碼確認失敗",
+    "session.created" => "登入", "session.failed" => "登入失敗", "session.revoked" => "登出其他裝置", "session.cleared" => "把所有人登出", "elevation.failed" => "密碼確認失敗",
     "two_factor.enabled" => "開啟兩步驟驗證", "two_factor.disabled" => "關閉兩步驟驗證", "two_factor.codes_regenerated" => "重新產生備援碼", "two_factor.reset" => "重設兩步驟驗證",
     "password.changed" => "更改 Email 或密碼", "profile.updated" => "更新個人資料",
     "user.created" => "新增使用者", "user.updated" => "更新使用者", "user.deleted" => "刪除使用者",

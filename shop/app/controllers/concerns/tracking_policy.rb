@@ -1,5 +1,5 @@
 # 後台填了 GA4 或 Meta 像素編號，才會載入對應的程式並放寬安全政策。
-# 報價、訂單這類帶有私密內容的頁面不載入任何第三方追蹤。
+# 報價頁不載入任何第三方追蹤；訂單頁只在剛付完款時載入一次，用來記錄購買。
 module TrackingPolicy
   extend ActiveSupport::Concern
 

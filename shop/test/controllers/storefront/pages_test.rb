@@ -85,7 +85,7 @@ module Storefront
       get root_path
       policy = response.headers["Content-Security-Policy"]
       assert_no_match(/unsafe-inline|unsafe-eval|\*(?!\.)/, policy)
-      [ "default-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'", "form-action 'self' https://payment.ecpay.com.tw" ].each { |rule| assert_includes policy, rule }
+      [ "default-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'", "form-action 'self' https://*.ecpay.com.tw https://*.newebpay.com" ].each { |rule| assert_includes policy, rule }
       assert_equal "nosniff", response.headers["X-Content-Type-Options"]
       assert_nil response.headers["X-Runtime"]
       assert_select "[style], [onclick], [onload]", 0

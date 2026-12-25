@@ -26,6 +26,12 @@ class ShopTasksTest < ActiveSupport::TestCase
     assert_equal %w[user.created password.changed], AuditLog.order(:id).pluck(:action)
   end
 
+  test "把所有人登出" do
+    2.times { AdminSession.start!(user: create_user, ip_address: "192.0.2.1", user_agent: "x") }
+    assert_match(/2 個裝置/, run_task("shop:sign_out_everyone"))
+    assert_equal 0, AdminSession.count
+  end
+
   test "關閉遺失的兩步驟驗證" do
     user = create_user(two_factor: true)
     run_task("shop:reset_two_factor", "EMAIL" => user.email_address)

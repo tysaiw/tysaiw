@@ -31,6 +31,13 @@ namespace :shop do
     puts "這組密碼只顯示這一次。登入後請到「我的帳號」改掉。"
   end
 
+  desc "把後台所有人登出。懷疑有人偷用帳號時使用"
+  task sign_out_everyone: :environment do
+    count = AdminSession.delete_all
+    AuditLog.record!("session.cleared", details: { "方式" => "主機指令", "裝置" => "#{count} 個" }, user: nil)
+    puts "已登出 #{count} 個裝置"
+  end
+
   desc "手機遺失又沒有備援碼時，關閉帳號的兩步驟驗證：bin/rails shop:reset_two_factor EMAIL=you@example.com"
   task reset_two_factor: :environment do
     user = User.find_by(email_address: read.call("EMAIL").downcase) || abort("找不到這個 Email 的帳號")
