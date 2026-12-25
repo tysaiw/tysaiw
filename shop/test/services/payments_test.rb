@@ -111,6 +111,17 @@ class PaymentsTest < ActiveSupport::TestCase
     assert_equal "query", @payment.payment_events.last.kind
   end
 
+  test "金流連續三次沒有回答就先停，下一輪再問" do
+    4.times { start_payment(place_order(create_product.variants.first)) }
+    blocked = stub_request(:post, /QueryTradeInfo/).to_return(status: 403)
+    travel_to(5.minutes.from_now) { Payments::ReconcileJob.perform_now }
+    assert_requested blocked, times: 3
+    assert_equal 5, Payment.unsettled.count, "問不到不能當成付款失敗"
+
+    travel_to(10.minutes.from_now) { Payments::ReconcileJob.perform_now }
+    assert_requested blocked, times: 5
+  end
+
   test "退款佔住額度，不能超過實收" do
     Payments::Apply.call(@payment, paid_result)
     @payment.reload

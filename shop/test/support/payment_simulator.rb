@@ -1,7 +1,7 @@
 # 模擬金流：在本機扮演綠界、藍新與 LINE Pay，用同一套簽章規則回應。
 # 只有開發與測試環境會載入（見 config/initializers/payment_simulator.rb）。
 module PaymentSimulator
-  Trade = Struct.new(:provider, :number, :trade_no, :amount, :method, :status, :urls, :refunded, :paid_at, keyword_init: true) do
+  Trade = Struct.new(:provider, :number, :trade_no, :amount, :method, :status, :urls, :refunded, :paid_at, :stage, keyword_init: true) do
     def paid? = status == "paid"
     def offline? = method.in?(%w[atm cvs barcode])
   end
@@ -55,6 +55,11 @@ module PaymentSimulator
     # 綠界主動查詢的回應：值不做網址編碼，品名的中文與空白都是原樣
     def ecpay_text(fields)
       ecpay_sign({ "ItemName" => "訂單 #{fields["MerchantTradeNo"]}", "PaymentDate" => "" }.merge(fields)).map { |key, value| "#{key}=#{value}" }.join("&")
+    end
+
+    def ecpay_action_reply(trade, error = nil)
+      result = error ? "RtnCode=10000002&RtnMsg=更新失敗.(#{error})" : "RtnCode=1&RtnMsg=Succeeded."
+      "MerchantID=3002607&Merchant=3002607&MerchantTradeNo=#{trade.number}&TradeNo=#{trade.trade_no}&#{result}"
     end
 
     def ecpay_result(trade, code: "1", message: "交易成功", simulated: "0")
@@ -117,15 +122,27 @@ module PaymentSimulator
 
       trade = TRADES[fields["MerchantTradeNo"]]
       if path == "CreditDetail/DoAction"
-        return "MerchantID=#{fields["MerchantID"]}&RtnCode=0&RtnMsg=error_Order_NotCaptured" if fields["Action"] == "R" && trade.refunded.zero? && fields["TotalAmount"].to_i == trade.amount
-
-        trade.refunded += fields["TotalAmount"].to_i
-        return "MerchantID=#{fields["MerchantID"]}&MerchantTradeNo=#{trade.number}&TradeNo=#{trade.trade_no}&RtnCode=1&RtnMsg=OK"
+        error = ecpay_action(trade, fields["Action"], fields["TotalAmount"].to_i)
+        return Payloads.ecpay_action_reply(trade, error)
       end
 
       row = trade ? { "MerchantTradeNo" => trade.number, "TradeNo" => trade.trade_no, "TradeAmt" => trade.amount, "TradeStatus" => trade.paid? ? "1" : "0",
         "PaymentDate" => trade.paid_at&.strftime("%Y/%m/%d %H:%M:%S"), "PaymentType" => "Credit_CreditCard" } : { "MerchantTradeNo" => "", "TradeNo" => "", "TradeAmt" => "0", "TradeStatus" => "10200047" }
       Payloads.ecpay_text(row)
+    end
+
+    # 照綠界測試站實際的反應：關帳前不能退刷，關帳後不能直接放棄，退刷總額不能超過訂單金額
+    def ecpay_action(trade, action, amount)
+      return "error_nopay" if trade.stage == "voided"
+
+      captured = trade.stage == "captured"
+      case action
+      when "C" then trade.stage = "captured"
+      when "R" then captured && trade.refunded + amount <= trade.amount ? trade.refunded += amount : (return "error_amount_R")
+      when "E" then captured ? trade.stage = "authorized" : (return "error_cancleclose")
+      when "N" then captured ? (return "error_closed") : trade.stage = "voided"
+      end
+      nil
     end
 
     def newebpay(path, fields)

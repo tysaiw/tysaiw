@@ -38,6 +38,19 @@ module Admin
       assert_equal [ "refunded", 5 ], [ @order.reload.payment_status, @variant.reload.on_hand ]
     end
 
+    test "顧客在金流頁面改用錢包付款：畫面說明要到金流後台退，這裡只登記" do
+      sign_in(role: "manager")
+      pay
+      @payment.update!(channel: "DigitalPayment_Jkopay")
+      get admin_order_path(@order)
+      assert_select ".payment-row", /街口支付/
+
+      refund = stub_request(:post, /DoAction/)
+      post admin_order_refunds_path(@order), params: { payment_id: @payment.id, amount: "360" }
+      assert_not_requested refund
+      assert_equal [ true, "succeeded" ], @order.refunds.last.values_at(:manual, :status)
+    end
+
     test "不能拿別張訂單的付款來退" do
       sign_in(role: "manager")
       pay

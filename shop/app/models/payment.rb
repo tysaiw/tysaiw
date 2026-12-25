@@ -19,14 +19,16 @@ class Payment < ApplicationRecord
   def status_label = provider == "bank_transfer" && status == "awaiting" ? "等待匯款" : STATUSES.fetch(status)
 
   def provider_label = provider == "manual" ? "人工登記" : Gateways.for(provider).label
-  def method_label = provider == "manual" ? "匯款／其他" : Gateways.for(provider).method_label(payment_method)
+  def method_label = provider == "manual" ? "匯款／其他" : switched_to || Gateways.for(provider).method_label(payment_method)
   def offline? = provider != "manual" && Gateways.for(provider).offline?(payment_method)
   def slow? = provider != "manual" && Gateways.for(provider).slow?(payment_method)
   def full_label(separator = " ") = [ provider_label, method_label ].uniq.join(separator)
   # 刷卡這類當場付完、顧客會回到網站的付款
   def online? = provider != "manual" && !offline?
-  # ATM、超商與匯款收的款退不回去，只能另外匯給顧客再登記
-  def refundable_online? = online?
+  # 選了刷卡，卻在金流頁面改用街口之類的錢包
+  def switched_to = provider == "manual" ? nil : Gateways.for(provider).switched_to(channel)
+  # ATM、超商與匯款收的款退不回去，只能另外匯給顧客再登記；錢包的款項要到金流後台退
+  def refundable_online? = online? && !switched_to
   def gateway = PaymentProvider.find_by!(code: provider).gateway(test_mode: test_mode)
   def instructions? = virtual_account.present? || store_code.present?
 end

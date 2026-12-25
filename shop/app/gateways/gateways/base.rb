@@ -6,6 +6,8 @@ module Gateways
       def method_label(key) = payment_methods[key]&.label || key
       def offline?(key) = payment_methods[key]&.offline || false
       def slow?(key) = payment_methods[key]&.slow || false
+      # 顧客在金流的頁面上臨時改用的付款方式，沒有改就是 nil
+      def switched_to(_channel) = nil
       def explain(code, fallback = nil) = self::MESSAGES[code.to_s] || fallback.presence || "錯誤代碼 #{code}"
     end
 

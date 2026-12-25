@@ -6,7 +6,7 @@
         <summary>退款（最多 <%= money(payment.refundable_amount) %>）</summary>
         <%= form_with url: admin_order_refunds_path(order), class: "stack", data: { turbo_confirm: payment.refundable_online? ? "款項會退回顧客原本的付款方式，送出後不能取消。確定退款？" : "確定已經把款項匯還給顧客？" } do %>
           <%= hidden_field_tag :payment_id, payment.id, id: nil %>
-          <% unless payment.refundable_online? %><p class="notice"><%= payment.method_label %>收的款不能線上退。請先把錢匯還給顧客，再到這裡登記。</p><% end %>
+          <% if payment.switched_to %><p class="notice">顧客在付款頁改用<%= payment.switched_to %>，這筆不能從這裡退。請先到<%= payment.provider_label %> 的後台退款，或把錢匯還給顧客，再到這裡登記。</p><% elsif !payment.refundable_online? %><p class="notice"><%= payment.method_label %>收的款不能線上退。請先把錢匯還給顧客，再到這裡登記。</p><% end %>
           <div class="row row--2">
             <div class="field"><%= label_tag "amount_#{payment.id}", "退款金額" %><span class="with-unit"><%= number_field_tag :amount, payment.refundable_amount, id: "amount_#{payment.id}", min: 1, max: payment.refundable_amount, required: true %><span class="with-unit__unit">元</span></span></div>
             <div class="field"><%= label_tag "reason_#{payment.id}", "原因（顧客看得到）" %><%= text_field_tag :reason, nil, id: "reason_#{payment.id}", maxlength: 200 %></div>

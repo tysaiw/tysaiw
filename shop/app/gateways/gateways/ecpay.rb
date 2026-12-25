@@ -30,6 +30,20 @@ module Gateways
     CHOOSE = { "credit" => "Credit", "installment" => "Credit", "apple_pay" => "ApplePay", "atm" => "ATM", "cvs" => "CVS", "barcode" => "BARCODE" }.freeze
     ISSUED_CODES = %w[2 10100073].freeze
     UNDECIDED_CODES = %w[10300066].freeze
+    # 送去刷卡的顧客，在綠界的頁面上還能改用這些付款，而且沒有參數可以關掉
+    WALLETS = {
+      /\ADigitalPayment_jko/i => "街口支付", /\ADigitalPayment_ipass/i => "iPASS MONEY", /\ADigitalPayment/i => "電子支付",
+      /\ATWQR/i => "TWQR 行動支付", /\AWeiXin/i => "微信支付", /\ABNPL/i => "無卡分期"
+    }.freeze
+    REFUND_ERRORS = {
+      "error_amount_R" => "綠界那邊能退的金額不夠，可能已經在綠界後台退過。請先到廠商後台查這筆交易",
+      "error_nopay" => "綠界那邊沒有可以退的款項，可能已經在綠界後台退過或取消授權。請先到廠商後台查這筆交易",
+      "error_closed" => "綠界正在關帳，請明天早上 6 點以後再退",
+      "error_cancleclose" => "綠界正在關帳，請明天早上 6 點以後再退",
+      "error_overDate" => "這筆交易超過綠界的關帳期限，要請綠界客服處理"
+    }.freeze
+    # 只代表這種退法不適用目前的狀態，不是真正的原因
+    WRONG_STAGE = %w[error_amount_R error_nopay error_closed error_cancleclose].freeze
     MESSAGES = {
       "10100058" => "3D 驗證沒有完成，請重新刷卡並完成簡訊驗證",
       "10100248" => "發卡銀行拒絕這筆交易，請洽發卡銀行或換一張卡",
@@ -56,6 +70,8 @@ module Gateways
         raw = "HashKey=#{hash_key}&#{pairs.map { |key, value| "#{key}=#{value}" }.join("&")}&HashIV=#{hash_iv}"
         OpenSSL::Digest::SHA256.hexdigest(dotnet_encode(raw)).upcase
       end
+
+      def switched_to(channel) = WALLETS.find { |pattern, _| pattern.match?(channel.to_s) }&.last
 
       def dotnet_encode(text)
         CGI.escape(text).gsub("~", "%7e").downcase
@@ -146,27 +162,30 @@ module Gateways
       )
     end
 
-    # 信用卡退款要看請款狀態：已請款用退刷（R）；未請款用放棄授權（N）；
-    # 已送出請款但銀行還沒處理，要先取消請款（E）再放棄（N）。
+    # 刷卡分兩段：先授權，晚上 8 點多「關帳」後綠界才向銀行請款，前後能用的退款方式不同。
+    # 已關帳：退刷（R）。還沒關帳：只能整筆放棄（N），已經排進關帳的要先取消（E）再放棄。
+    # 還沒關帳卻只退一部分：先關帳（C）再退刷，剩下的錢本來就要請款。
     # 沒有查詢碼就無法先問狀態，所以依序嘗試；狀態不符時綠界只會回錯誤，不會重複退。
     def refund(payment, amount)
-      unless payment.payment_method.in?(%w[credit installment apple_pay])
+      if payment.switched_to || !payment.payment_method.in?(%w[credit installment apple_pay])
         raise Rejected.new("這種付款方式不支援線上退款，請匯款給顧客後登記人工退款", code: "manual")
       end
 
-      whole = amount == payment.amount && payment.refunded_amount.zero?
+      untouched = payment.refunded_amount.zero?
+      whole = untouched && amount == payment.amount
       raise Rejected, "分期交易只能全額退款" if payment.payment_method == "installment" && !whole
+      raise Rejected, "綠界每天 20:15 到 20:30 在關帳，這段時間不能退款，請 20:30 以後再試" if closing_accounts?
 
-      return RefundResult.new(reference: act!(payment, "R", amount)) unless whole
-
-      attempts = [ %w[R], %w[N], %w[E N] ]
-      attempts.each_with_index do |actions, index|
-        reference = nil
-        actions.each { |action| reference = act!(payment, action, amount) }
-        return RefundResult.new(reference:)
+      plans = whole ? [ %w[R], %w[N], %w[E N] ] : [ %w[R], (%w[C R] if untouched) ].compact
+      rejections = []
+      plans.each do |actions|
+        return RefundResult.new(reference: carry_out(payment, actions, amount))
       rescue Rejected => error
-        raise error if index == attempts.size - 1 || error.code == "connect"
+        raise if error.code.in?(%w[connect halfway])
+
+        rejections << error
       end
+      raise rejections.find { |error| !error.code.in?(WRONG_STAGE) } || rejections.first
     end
 
     def check
@@ -195,6 +214,18 @@ module Gateways
         response
       end
 
+      # 第一步就被拒絕代表狀態不符，可以換別種退法。
+      # 取消了關帳卻放棄不了授權的話，這筆錢既沒退也不會請款，要請人去看
+      def carry_out(payment, actions, amount)
+        actions.map do |action|
+          act!(payment, action, action == "R" ? amount : payment.amount)
+        rescue Rejected => error
+          raise unless actions == %w[E N] && action == "N"
+
+          raise Rejected.new("綠界已經取消關帳，但放棄授權沒有成功：#{error.message}", code: "halfway")
+        end.last
+      end
+
       def act!(payment, action, amount)
         fields = {
           "MerchantID" => credential(:merchant_id), "MerchantTradeNo" => payment.merchant_trade_no,
@@ -203,7 +234,14 @@ module Gateways
         response = parse_body(Http.post_form("#{host}/CreditDetail/DoAction", sign(fields)))
         return "#{response["TradeNo"]}-#{action}" if response["RtnCode"].to_s == "1"
 
-        raise Rejected.new("綠界拒絕退款：#{response["RtnMsg"].presence || response["RtnCode"] || "沒有說明"}", code: response["RtnCode"])
+        text = response["RtnMsg"].presence || response["RtnCode"] || "沒有說明"
+        reason = text[/error_\w+/]
+        raise Rejected.new(REFUND_ERRORS[reason] || "綠界拒絕退款：#{text}。已經關帳的交易，請先確認綠界帳戶的餘額夠退", code: reason || response["RtnCode"])
+      end
+
+      # 官方規定這段時間不要呼叫退款。測試環境不會真的關帳
+      def closing_accounts?
+        !test_mode && Time.current.in_time_zone(taipei).strftime("%H%M").between?("2015", "2030")
       end
 
       # 綠界的回應長得像網址參數，但值沒有編碼：中文、空白、加號都是原樣，不能用標準的方式解碼
