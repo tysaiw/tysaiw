@@ -6,6 +6,17 @@ class User < ApplicationRecord
     "editor" => "編輯"
   }.freeze
 
+  # 編輯看不到顧客個資；金鑰、使用者、商店設定只有擁有者能碰
+  PERMISSIONS = {
+    "owner" => %i[catalog inventory orders refunds design content analytics settings payments users audit],
+    "manager" => %i[catalog inventory orders refunds design content analytics],
+    "editor" => %i[catalog design content]
+  }.freeze
+  PERMISSION_LABELS = {
+    catalog: "商品與系列", inventory: "庫存", orders: "訂單與詢價", refunds: "退款", design: "版型", content: "頁面、選單、圖片",
+    analytics: "數據", settings: "商店設定與配送", payments: "金流金鑰", users: "使用者", audit: "操作紀錄"
+  }.freeze
+
   OTP_ATTEMPTS_BEFORE_LOCK = 6
   OTP_LOCK = 15.minutes
   RECOVERY_CODE_COUNT = 10
@@ -37,6 +48,7 @@ class User < ApplicationRecord
 
   def owner? = role == "owner"
   def role_label = ROLES.fetch(role)
+  def can?(permission) = PERMISSIONS.fetch(role).include?(permission)
 
   def two_factor? = otp_enabled_at.present?
   def otp_locked? = locked_until.present? && locked_until.future?

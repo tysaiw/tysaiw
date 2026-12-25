@@ -1,0 +1,14 @@
+《<%= @quote.product.title %>》的報價
+
+<%= @inquiry.name %>，你好：
+<% if @quote.message.present? %>
+<%= @quote.message %>
+<% end %>
+價格：<%= money(@quote.price) %>
+運費：<%= @quote.shipping_fee.zero? ? "免運" : money(@quote.shipping_fee) %>
+合計：<%= money(@quote.price + @quote.shipping_fee) %>
+有效期限：<%= local_time(@quote.expires_at) %>
+
+看報價並付款：<%= @quote_url %>
+
+這個連結只給你使用，請不要轉寄。下單後作品會替你保留到付款期限，下單前不保留。

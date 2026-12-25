@@ -1,0 +1,15 @@
+<%# locals: (product:) %>
+<% if params[:sent] == "1" %>
+  <p class="inquiry-sent" id="inquiry" role="status">收到了。我們會用 Email 回覆你。</p>
+<% else %>
+  <% inquiry = @inquiry || Inquiry.new %>
+  <%= form_with model: inquiry, scope: :inquiry, url: product_inquiries_path(product), class: "stack-form", id: "inquiry" do |form| %>
+    <%= render "shared/form_errors", record: inquiry %>
+    <div class="field"><%= form.label :name, "怎麼稱呼你" %><%= form.text_field :name, required: true, maxlength: 60, autocomplete: "name" %></div>
+    <div class="field"><%= form.label :email, "Email" %><%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %></div>
+    <div class="field"><%= form.label :phone, "電話（選填）" %><%= form.telephone_field :phone, maxlength: 30, autocomplete: "tel" %></div>
+    <div class="field"><%= form.label :message, "想問什麼" %><%= form.text_area :message, rows: 4, maxlength: 2000, placeholder: "例如想知道價格、能不能現場看、想掛在多大的牆上" %></div>
+    <div class="trap" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="button button--wide">送出詢問</button>
+  <% end %>
+<% end %>

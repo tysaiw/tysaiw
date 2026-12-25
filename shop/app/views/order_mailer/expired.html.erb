@@ -1,0 +1,4 @@
+<%= email_title "訂單已取消" %>
+<%= email_text "我們沒有在期限內收到訂單 #{@order.number} 的款項，訂單已經取消，商品也釋出了。" %>
+<%= email_note "如果你其實已經付款，請直接回覆這封信，我們會查。" %>
+<%= email_button "回到商店", root_url %>

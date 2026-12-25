@@ -1,0 +1,7 @@
+<% content_for :title, "找不到這個頁面" %>
+<% content_for :noindex, "1" %>
+<section class="section" data-space="l"><div class="wrap measure-narrow">
+  <h1 class="page-title">這面牆是空的</h1>
+  <p>頁面可能已經下架，或網址打錯了。</p>
+  <p class="button-row"><%= link_to "看全部商品", collection_path("all"), class: "button" %><%= link_to "搜尋", search_path, class: "button button--quiet" %></p>
+</div></section>

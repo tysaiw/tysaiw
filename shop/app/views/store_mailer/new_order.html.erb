@@ -1,0 +1,5 @@
+<%= email_title "新訂單 #{@order.number}" %>
+<% if @order.test? %><%= email_note "這是測試訂單，沒有真的收款。" %><% end %>
+<%= email_text "已付款 #{money(@order.total)}，等你出貨。" %>
+<%= render "mailer_shared/order_lines", order: @order %>
+<%= email_button "到後台處理", admin_order_url(@order) %>

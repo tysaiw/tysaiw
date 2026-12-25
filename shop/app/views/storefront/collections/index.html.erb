@@ -1,0 +1,22 @@
+<% content_for :title, "所有系列" %>
+<section class="section" data-space="m">
+  <div class="wrap">
+    <h1 class="page-title">所有系列</h1>
+    <ul class="grid columns-3">
+      <li class="card">
+        <%= link_to collection_path("all"), class: "card__link" do %>
+          <div class="card__media ratio-landscape"><%= media_image Product.on_sale.with_card_data.newest.detect(&:cover)&.cover, sizes: "(max-width: 700px) 100vw, 33vw", alt: "" %></div>
+          <span class="caption"><span class="caption__title caption__title--large">全部商品</span></span>
+        <% end %>
+      </li>
+      <% @collections.each do |collection| %>
+        <li class="card">
+          <%= link_to collection_path(collection), class: "card__link" do %>
+            <div class="card__media ratio-landscape"><%= media_image collection.cover, sizes: "(max-width: 700px) 100vw, 33vw", alt: "" %></div>
+            <span class="caption"><span class="caption__title caption__title--large"><%= collection.title %></span></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>

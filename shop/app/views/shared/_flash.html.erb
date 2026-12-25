@@ -1,0 +1,5 @@
+<% { notice: "status", alert: "alert" }.each do |kind, role| %>
+  <% if flash[kind].present? %>
+    <div class="flash flash--<%= kind %>" role="<%= role %>"><p class="wrap"><%= flash[kind] %></p></div>
+  <% end %>
+<% end %>

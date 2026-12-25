@@ -1,0 +1,94 @@
+<% content_for :title, "訂單 #{@order.number}" %>
+<% content_for :noindex, "1" %>
+<% payment = @order.open_payment %>
+<section class="section" data-space="m">
+  <div class="wrap order">
+    <header class="order__head">
+      <p class="order__number">訂單 <%= @order.number %></p>
+      <h1 class="page-title">
+        <%= case @order.state
+            when :awaiting_payment then payment&.instructions? ? "等你繳費" : "等待付款"
+            when :to_ship then "收到款項，準備出貨"
+            when :shipped then "已經寄出"
+            when :completed then "已送達"
+            when :refunded then "已退款"
+            else "訂單已取消" end %>
+      </h1>
+      <% if @order.test? || payment&.test_mode? %><p class="test-mark">這是測試訂單，沒有真的收款。</p><% end %>
+    </header>
+
+    <div class="order__body">
+      <div class="order__main">
+        <% if @order.state == :awaiting_payment %>
+          <% if payment&.instructions? %>
+            <div class="panel pay-slip" data-controller="copy">
+              <h2><%= payment.method_label %></h2>
+              <dl class="facts facts--large">
+                <% if payment.bank_code.present? %><div><dt>銀行</dt><dd><%= [ payment.bank_code, payment.data["bank_name"] ].compact_blank.join(" ") %></dd></div><% end %>
+                <% if payment.virtual_account.present? %><div><dt>帳號</dt><dd><span class="code" data-copy-target="value"><%= payment.virtual_account %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div><% end %>
+                <% if payment.data["account_name"].present? %><div><dt>戶名</dt><dd><%= payment.data["account_name"] %></dd></div><% end %>
+                <% if payment.store_code.present? %><div><dt><%= payment.payment_method == "barcode" ? "條碼" : "繳費代碼" %></dt><dd><span class="code" data-copy-target="value"><%= payment.store_code %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div><% end %>
+                <div><dt>金額</dt><dd><%= money(payment.amount) %></dd></div>
+                <% if payment.pay_before %><div><dt>繳費期限</dt><dd><%= local_time(payment.pay_before) %></dd></div><% end %>
+              </dl>
+              <p class="hint"><%= payment.provider == "bank_transfer" ? "匯款後不用回報，我們對到帳就會更新這張訂單並寄信給你。備註欄請填訂單編號。" : "繳費後系統會自動更新，最晚約一小時。" %>逾期沒繳費，訂單會自動取消。</p>
+            </div>
+          <% elsif payment && !payment.offline? && payment.status == "pending" && payment.created_at > 20.minutes.ago %>
+            <div class="panel" data-controller="poll" data-poll-url-value="<%= status_order_path(@order) %>" role="status">
+              <p>如果你剛付完款，結果通常幾秒內會更新，這個頁面會自己重新整理。</p>
+            </div>
+          <% end %>
+          <% if @choices.any? %>
+            <details class="panel" <%= "open" unless payment&.instructions? %>>
+              <summary><h2><%= payment ? "換一種付款方式" : "付款" %></h2></summary>
+              <%= form_with url: order_payments_path(@order), class: "stack-form" do %>
+                <%= render "storefront/payment_choices", choices: @choices, name: "payment_choice" %>
+                <button class="button">付款 <%= money(@order.total) %></button>
+              <% end %>
+            </details>
+          <% end %>
+          <% failed = @order.payments.select { |attempt| attempt.status == "failed" }.last %>
+          <% if failed && payment.nil? %><p class="form-errors" role="alert">上一次付款沒有成功：<%= failed.failure_message %></p><% end %>
+          <% if @order.reserved_until %><p class="hint">商品替你保留到 <%= local_time(@order.reserved_until) %>。</p><% end %>
+        <% elsif @order.state == :shipped && @order.tracking_number.present? %>
+          <div class="panel" data-controller="copy"><h2>物流</h2><dl class="facts facts--large"><div><dt>貨運</dt><dd><%= @order.tracking_carrier %></dd></div><div><dt>單號</dt><dd><span class="code" data-copy-target="value"><%= @order.tracking_number %></span> <button type="button" class="link-button" data-action="copy#copy" hidden>複製</button></dd></div></dl></div>
+        <% elsif @order.state == :cancelled %>
+          <p><%= Order::CANCEL_REASONS[@order.cancel_reason] %>。想再買一次，請<%= link_to "回到商店", root_path %>重新下單。</p>
+        <% end %>
+
+        <h2 class="order__subtitle">內容</h2>
+        <ul class="mini-lines mini-lines--large">
+          <% @order.order_items.each do |item| %>
+            <li>
+              <span class="mini-lines__image"><%= media_image item.media_asset, sizes: "96px", alt: "" %></span>
+              <span class="mini-lines__name"><%= item.title %><% if item.variant_title.present? %><small><%= item.variant_title %></small><% end %><small>× <%= item.quantity %></small></span>
+              <span><%= money(item.total) %></span>
+            </li>
+          <% end %>
+        </ul>
+        <dl class="totals">
+          <div><dt>商品小計</dt><dd><%= money(@order.subtotal) %></dd></div>
+          <div><dt>運費</dt><dd><%= @order.shipping_fee.zero? ? "免運" : money(@order.shipping_fee) %></dd></div>
+          <div class="totals__sum"><dt>總計</dt><dd><%= money(@order.total) %></dd></div>
+          <% if @order.refunded_total.positive? %><div><dt>已退款</dt><dd>−<%= money(@order.refunded_total) %></dd></div><% end %>
+        </dl>
+      </div>
+
+      <aside class="order__side">
+        <h2>收件資料</h2>
+        <p><%= @order.customer_name %><br><%= @order.phone %><br><%= @order.email %></p>
+        <p><%= @order.shipping_method_name %><% if @order.full_address %><br><%= @order.full_address %><% end %></p>
+        <h2>發票</h2>
+        <p><%= @order.invoice_type_label %><% if @order.invoice_tax_id.present? %><br><%= @order.invoice_title %>　<%= @order.invoice_tax_id %><% end %><% if @order.invoice_number.present? %><br>發票號碼 <%= @order.invoice_number %><% end %></p>
+        <% if store.contact_email.present? || store.contact_phone.present? %>
+          <h2>有問題找我們</h2>
+          <p><% if store.contact_phone.present? %><%= store.contact_phone %><br><% end %><% if store.contact_email.present? %><%= mail_to store.contact_email, subject: "訂單 #{@order.number}" %><% end %></p>
+        <% end %>
+      </aside>
+    </div>
+  </div>
+</section>
+<% if @purchase_event %>
+  <% @tracking_event = { name: "purchase", currency: "TWD", value: @order.total, transaction_id: @order.number, event_id: "purchase-#{@order.number}", shipping: @order.shipping_fee,
+    items: @order.order_items.map { |item| { item_id: item.sku.presence || item.product&.slug || item.title, item_name: item.title, item_variant: item.variant_title.presence, price: item.unit_price, quantity: item.quantity }.compact } } %>
+<% end %>

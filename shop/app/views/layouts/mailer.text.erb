@@ -1,1 +1,4 @@
 <%= yield %>
+
+--
+<%= [ store.name, store.contact_phone, store.contact_email ].compact_blank.join("\n") %>

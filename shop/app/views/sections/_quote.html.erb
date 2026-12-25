@@ -1,0 +1,8 @@
+<% if section["text"].present? %>
+  <%= section_tag section do %>
+    <figure class="wrap pull-quote">
+      <blockquote><p><%= multiline section["text"] %></p></blockquote>
+      <% if section["source"].present? %><figcaption><%= section["source"] %></figcaption><% end %>
+    </figure>
+  <% end %>
+<% end %>

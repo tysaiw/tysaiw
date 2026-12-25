@@ -1,0 +1,8 @@
+已經寄出
+
+訂單 <%= @order.number %> 已出貨。
+<% if @order.tracking_number.present? %>
+貨運：<%= @order.tracking_carrier.to_s %>
+單號：<%= @order.tracking_number %>
+<% end %>
+看訂單：<%= @order_url %>

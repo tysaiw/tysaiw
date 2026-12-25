@@ -1,0 +1,13 @@
+<nav class="pagination" aria-label="分頁">
+  <% if pagination.previous %><%= link_to "上一頁", url_for(params.merge(page: pagination.previous)), rel: "prev" %><% end %>
+  <ol>
+    <% pagination.window.each do |page| %>
+      <li>
+        <% if page.nil? %><span aria-hidden="true">…</span>
+        <% elsif page == pagination.number %><span aria-current="page"><%= page %></span>
+        <% else %><%= link_to page, url_for(params.merge(page:)), aria: { label: "第 #{page} 頁" } %><% end %>
+      </li>
+    <% end %>
+  </ol>
+  <% if pagination.next %><%= link_to "下一頁", url_for(params.merge(page: pagination.next)), rel: "next" %><% end %>
+</nav>

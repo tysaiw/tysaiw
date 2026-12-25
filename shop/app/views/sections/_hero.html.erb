@@ -1,0 +1,9 @@
+<% image = theme_image(section["image"]) %>
+<%= section_tag section, css: [ "hero", "hero--#{section["position"].dasherize}", "hero--#{section["text_color"]}", "height-#{section["height"]}", "shade-#{section["shade"]}" ] do %>
+  <% if image %><%= media_image image, sizes: "100vw", eager: !@page_heading_used, class: "hero__image" %><% end %>
+  <div class="wrap hero__content">
+    <%= section_heading section, css: "display" %>
+    <% if section["text"].present? %><p><%= multiline section["text"] %></p><% end %>
+    <div class="button-row"><%= section_button section %><%= section_button section, "second_label", "second_link", css: "button button--quiet" %></div>
+  </div>
+<% end %>

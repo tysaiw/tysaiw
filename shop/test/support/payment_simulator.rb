@@ -47,7 +47,7 @@ module PaymentSimulator
     module_function
 
     def ecpay_sign(fields)
-      credentials = PaymentProvider.find_by!(code: "ecpay").credentials
+      credentials = PaymentProvider.find_by!(code: "ecpay").credentials_for(true)
       signed = fields.merge("MerchantID" => credentials["merchant_id"]).transform_values(&:to_s)
       signed.merge("CheckMacValue" => Gateways::Ecpay.check_mac_value(signed, credentials["hash_key"], credentials["hash_iv"]))
     end
@@ -72,7 +72,7 @@ module PaymentSimulator
 
     def newebpay_envelope(payload)
       gateway = PaymentSimulator.gateway("newebpay")
-      merchant = PaymentProvider.find_by!(code: "newebpay").credentials["merchant_id"]
+      merchant = PaymentProvider.find_by!(code: "newebpay").credentials_for(true)["merchant_id"]
       payload = payload.merge("Result" => payload["Result"].merge("MerchantID" => merchant))
       info = gateway.encrypt(JSON.generate(payload))
       { "Status" => payload["Status"], "MerchantID" => merchant, "Version" => "2.3", "TradeInfo" => info, "TradeSha" => gateway.trade_sha(info) }
@@ -122,7 +122,7 @@ module PaymentSimulator
 
     def newebpay(path, fields)
       gateway = PaymentSimulator.gateway("newebpay")
-      credentials = PaymentProvider.find_by!(code: "newebpay").credentials
+      credentials = PaymentProvider.find_by!(code: "newebpay").credentials_for(true)
       if path == "API/QueryTradeInfo"
         trade = TRADES[fields["MerchantOrderNo"]]
         return JSON.generate("Status" => "TRA10021", "Message" => "查無此筆交易", "Result" => []) unless trade

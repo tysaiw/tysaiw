@@ -1,0 +1,5 @@
+<%= email_title "已經寄出" %>
+<%= email_text "訂單 #{@order.number} 已出貨。" %>
+<% if @order.tracking_number.present? %><%= email_facts("貨運" => @order.tracking_carrier, "單號" => @order.tracking_number) %><% end %>
+<%= email_button "看訂單", @order_url %>
+<%= render "mailer_shared/order_lines", order: @order %>

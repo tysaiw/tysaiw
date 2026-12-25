@@ -1,0 +1,25 @@
+<% product = @context[:product] %>
+<% hero = product.wall_image %>
+<% rest = product.images.to_a - [ hero ] %>
+<%= section_tag section, css: [ "main-artwork", "main-artwork--#{section["stage"]}" ], data: { controller: "variants" } do %>
+  <%= render "storefront/variant_data", product: %>
+  <div class="wrap main-product__columns split-<%= section["image_width"] %>">
+    <div class="artwork-stage">
+      <div class="artwork-stage__wall">
+        <% if hero %>
+          <%= link_to media_path(hero.public_id, "large"), class: "work", target: "_blank", rel: "noopener", aria: { label: "看大圖" } do %>
+            <%= media_image hero, eager: true, sizes: "(max-width: 800px) 92vw, #{section["image_width"]}vw", alt: hero.alt.presence || product.title %>
+          <% end %>
+        <% end %>
+      </div>
+      <% if rest.any? %>
+        <ul class="artwork-details">
+          <% rest.each do |image| %>
+            <li data-variants-target="image" data-media="<%= image.public_id %>"><%= link_to media_path(image.public_id, "large"), target: "_blank", rel: "noopener" do %><%= media_image image, sizes: "(max-width: 800px) 45vw, 25vw", alt: image.alt.presence || "#{product.title}局部" %><% end %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+    <div class="product-info"><%= render "storefront/product_blocks", section:, product: %></div>
+  </div>
+<% end %>

@@ -47,7 +47,7 @@ class Product < ApplicationRecord
       .where("products.unpublish_at IS NULL OR products.unpublish_at > ?", now)
   }
   scope :newest, -> { order(Arel.sql("COALESCE(products.publish_at, products.created_at) DESC"), id: :desc) }
-  scope :with_card_data, -> { includes(:variants, product_images: { media_asset: { file_attachment: :blob } }) }
+  scope :with_card_data, -> { includes(:variants, product_images: { media_asset: { file_attachment: :blob } }, original: { product_images: :media_asset }) }
   scope :artworks, -> { where(kind: %w[original print]) }
   scope :search, ->(term) {
     pattern = "%#{sanitize_sql_like(term.to_s.strip)}%"
@@ -87,8 +87,26 @@ class Product < ApplicationRecord
   def purchasable? = on_sale? && !price_on_request? && available?
 
   def cover = product_images.first&.media_asset
+  # 掛在展牆上的圖。複製畫的首圖常是裝框的情境照，所以優先用原作的圖
+  def wall_image = (original&.cover if print?) || cover
+
+  # 圖片比例和作品尺寸相符，才當成作品本身來掛；差太多的多半是情境照
+  def flat_cover?
+    return original_work? unless print? && cover && display_size
+
+    width, height = display_size
+    (cover.aspect / (width / height)).between?(0.94, 1.06)
+  end
   def price_range = variants.map(&:price).minmax
   def on_discount? = variants.any?(&:discounted?)
+
+  # 展牆與空間示意用的實際尺寸 [寬, 高]（公分）。複製畫取第一個有填尺寸的規格
+  def display_size
+    return [ width_cm, height_cm ].map(&:to_f) if width_cm && height_cm
+
+    sized = variants.find { |variant| variant.width_cm && variant.height_cm }
+    [ sized.width_cm, sized.height_cm ].map(&:to_f) if sized
+  end
 
   def dimensions_label
     parts = [ height_cm, width_cm, depth_cm ].compact.map { |value| format("%g", value) }

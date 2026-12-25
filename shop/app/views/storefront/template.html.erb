@@ -1,0 +1,30 @@
+<%
+  case @template
+  when "home"
+    content_for :description, store.seo_description.presence || store.tagline
+  when "product", "artwork"
+    product = @context[:product]
+    content_for :title, product.seo_title.presence || [ product.title, product.artist_name.presence ].compact.join("，")
+    content_for :description, product.seo_description.presence || RichText.plain(product.description).presence || product_meta(product)
+    content_for :og_type, "product"
+    content_for :canonical, product_url(product)
+    content_for :social_image, media_url_for(product.cover) if product.cover
+  when "collection"
+    listing = @context[:listing]
+    content_for :title, listing.collection.seo_title.presence || listing.collection.title
+    content_for :description, listing.collection.seo_description.presence || RichText.plain(listing.collection.description)
+    content_for :canonical, collection_url(listing.collection.persisted? ? listing.collection : "all", page: (listing.pagination.number if listing.pagination.number > 1))
+    content_for :noindex, "1" if listing.filters.any?
+  when "page"
+    content_for :title, @context[:page].seo_title.presence || @context[:page].title
+    content_for :description, @context[:page].seo_description.presence || RichText.plain(@context[:page].body)
+  end
+%>
+<%= render_sections theme_document.template(@template) %>
+<% if @template.in?(%w[product artwork]) %>
+  <%= json_ld product_json_ld(@context[:product]) %>
+  <% @tracking_event = { name: "view_item", currency: "TWD", value: @context[:product].price_range.first, items: [ { item_id: @context[:product].slug, item_name: @context[:product].title, price: @context[:product].price_range.first } ] } unless @context[:product].price_on_request? %>
+<% elsif @template == "home" %>
+  <%= json_ld({ "@context": "https://schema.org", "@type": "Store", name: store.name, url: root_url, telephone: store.contact_phone.presence, email: store.contact_email.presence, address: store.contact_address.presence }) %>
+<% end %>
+<% if preview? %><%= tag.div(hidden: true, data: { theme_preview_ready: true }) %><% end %>

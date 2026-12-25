@@ -1,0 +1,4 @@
+<%# locals: (order:) %>
+<% order.order_items.each do |item| %><%= item.full_title %> × <%= item.quantity %>　<%= money(item.total) %>
+<% end %>運費（<%= order.shipping_method_name %>）　<%= order.shipping_fee.zero? ? "免運" : money(order.shipping_fee) %>
+總計　<%= money(order.total) %>

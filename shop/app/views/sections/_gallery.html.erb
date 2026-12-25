@@ -1,0 +1,21 @@
+<% items = section.visible_blocks.filter_map { |block| (image = theme_image(block["image"])) && [ image, block ] } %>
+<% if items.any? || preview? %>
+  <%= section_tag section do %>
+    <div class="wrap">
+      <%= section_heading section %>
+      <% if items.any? %>
+        <ul class="gallery gallery--<%= section["layout"] %> gallery--<%= section["row_height"] %>">
+          <% items.each do |image, block| %>
+            <li>
+              <figure>
+                <% picture = media_image(image, sizes: "(max-width: 700px) 80vw, 40vw") %>
+                <% if block["link"].present? %><%= smart_link(nil, block["link"]) { picture } %><% else %><%= picture %><% end %>
+                <% if block["caption"].present? %><figcaption><%= block["caption"] %></figcaption><% end %>
+              </figure>
+            </li>
+          <% end %>
+        </ul>
+      <% else %><p class="empty">還沒有放圖片。</p><% end %>
+    </div>
+  <% end %>
+<% end %>

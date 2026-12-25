@@ -1,0 +1,5 @@
+<% if section["text"].present? %>
+  <%= section_tag section, :div, css: "announcement" do %>
+    <% if section["link"].present? %><%= smart_link section["text"], section["link"] %><% else %><p><%= section["text"] %></p><% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,15 @@
+<% product = @context[:product] %>
+<%= section_tag section, css: "main-product", data: { controller: "variants" } do %>
+  <%= render "storefront/variant_data", product: %>
+  <div class="wrap main-product__columns split-<%= section["image_width"] %>">
+    <div class="product-gallery product-gallery--<%= section["gallery"] %>">
+      <% product.images.each_with_index do |image, index| %>
+        <figure class="ratio-<%= section["ratio"] %>" data-variants-target="image" data-media="<%= image.public_id %>">
+          <%= media_image image, eager: index.zero?, sizes: "(max-width: 800px) 100vw, #{section["image_width"]}vw", alt: image.alt.presence || "#{product.title}#{index.zero? ? "" : "，第 #{index + 1} 張圖"}" %>
+        </figure>
+      <% end %>
+      <% if product.images.empty? %><figure class="ratio-square"><span class="no-image"></span></figure><% end %>
+    </div>
+    <div class="product-info"><%= render "storefront/product_blocks", section:, product: %></div>
+  </div>
+<% end %>

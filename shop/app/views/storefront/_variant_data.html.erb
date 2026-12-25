@@ -1,0 +1,2 @@
+<%# locals: (product:) %>
+<%= tag.script(ERB::Util.json_escape(variants_payload(product).to_json).html_safe, type: "application/json", data: { variants_target: "data" }) %>

@@ -1,0 +1,19 @@
+<% products = section_products(section, fallback: Product.where(kind: "standard")) %>
+<% collection = section_collection(section) %>
+<% if products.any? || preview? %>
+  <%= section_tag section do %>
+    <div class="wrap">
+      <div class="section-bar">
+        <%= section_intro section %>
+        <% if section["link_label"].present? %><%= link_to section["link_label"], collection_path(collection || "all"), class: "more-link" %><% end %>
+      </div>
+      <% if products.any? %>
+        <ul class="grid columns-<%= section["columns"] %>">
+          <% products.each do |product| %><%= render "shared/product_card", product:, ratio: section["ratio"], sizes: "(max-width: 700px) 50vw, #{100 / section["columns"]}vw" %><% end %>
+        </ul>
+      <% else %>
+        <p class="empty">這個系列還沒有上架的商品。</p>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

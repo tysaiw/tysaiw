@@ -1,3 +1,5 @@
+# 一家金流的設定。測試與正式的金鑰分開存放，切換模式不用重填，
+# 切到正式之後，先前的測試付款也還查得到、退得掉。
 class PaymentProvider < ApplicationRecord
   serialize :credentials, coder: JSON, type: Hash
   encrypts :credentials
@@ -39,23 +41,25 @@ class PaymentProvider < ApplicationRecord
   end
 
   def gateway_class = Gateways.for(code)
-  def gateway(test_mode: self.test_mode) = gateway_class.new(credentials:, test_mode:)
+  def gateway(test_mode: self.test_mode) = gateway_class.new(credentials: credentials_for(test_mode), test_mode:)
   def label = gateway_class.label
-  def configured? = gateway_class.credential_fields.reject(&:optional).all? { |field| credentials[field.key].present? }
+  def to_param = code
+  def credentials_for(test_mode) = credentials.fetch(test_mode ? "test" : "live", {})
+  def configured?(test_mode: self.test_mode) = gateway_class.credential_fields.reject(&:optional).all? { |field| credentials_for(test_mode)[field.key].present? }
   def open_to?(staff:) = configured? && (!test_mode? || staff || !Rails.env.production?)
 
   # 留空代表不變更，畫面上永遠不會把已存的金鑰吐回去
-  def assign_credentials(input)
-    merged = credentials.dup
+  def assign_credentials(input, test_mode:)
+    merged = credentials_for(test_mode).dup
     gateway_class.credential_fields.each do |field|
       value = input[field.key].to_s.strip
       merged[field.key] = value if value.present?
     end
-    self.credentials = merged
+    self.credentials = credentials.merge((test_mode ? "test" : "live") => merged)
   end
 
-  def masked_credential(key)
-    value = credentials[key].to_s
+  def masked_credential(key, test_mode:)
+    value = credentials_for(test_mode)[key].to_s
     return if value.blank?
 
     value.length > 8 ? "••••••#{value.last(3)}" : "••••••"

@@ -1,7 +1,4 @@
 class ApplicationController < ActionController::Base
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
-
-  # Changes to the importmap will invalidate the etag for HTML responses
-  stale_when_importmap_changes
+  # 不擋舊瀏覽器：台灣很多客人從 LINE、Facebook 的內建瀏覽器進來，版本判斷常常失準
+  before_action { Current.ip_address = request.remote_ip }
 end

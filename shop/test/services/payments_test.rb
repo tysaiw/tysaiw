@@ -164,4 +164,14 @@ class PaymentsTest < ActiveSupport::TestCase
         { body: URI.encode_www_form(body) }
       end
     end
+
+  test "銀行匯款不需要金流回傳網址，下單後直接給帳號" do
+    order = place_order(create_product.variants.first, payment_choice: "bank_transfer:transfer")
+    payment, redirect = start_payment(order, choice: "bank_transfer:transfer")
+
+    assert payment.instructions?
+    assert_equal "123456789012", payment.virtual_account
+    assert_equal "https://shop.example.com/orders/#{order.number}", redirect.url
+    assert_operator order.reload.reserved_until, :>, 2.days.from_now
+  end
 end

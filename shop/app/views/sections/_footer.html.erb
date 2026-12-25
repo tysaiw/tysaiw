@@ -1,0 +1,31 @@
+<%= section_tag section, :footer, css: "site-footer" do %>
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__about">
+      <p class="site-footer__name"><%= store.name %></p>
+      <% if section["about"].present? %><p><%= multiline section["about"] %></p><% end %>
+      <% if section["show_contact"] %>
+        <ul class="site-footer__contact">
+          <% if store.contact_phone.present? %><li><%= link_to store.contact_phone, "tel:#{store.contact_phone.gsub(/[^\d+]/, "")}" %></li><% end %>
+          <% if store.contact_email.present? %><li><%= mail_to store.contact_email %></li><% end %>
+          <% if store.contact_address.present? %><li><%= store.contact_address %></li><% end %>
+        </ul>
+      <% end %>
+    </div>
+    <% %w[menu_a menu_b].each do |key| %>
+      <% items = menu_items(section[key]) %>
+      <% if items.any? %>
+        <nav aria-label="<%= key == "menu_a" ? "頁尾選單" : "政策選單" %>">
+          <ul><% items.each do |item| %><li><%= smart_link item.label, item.url %></li><% end %></ul>
+        </nav>
+      <% end %>
+    <% end %>
+    <% socials = { "line" => "LINE", "instagram" => "Instagram", "facebook" => "Facebook", "threads" => "Threads", "youtube" => "YouTube" }.select { |key, _| section[key].present? } %>
+    <% if socials.any? %>
+      <nav aria-label="社群"><ul><% socials.each do |key, label| %><li><%= smart_link label, section[key] %></li><% end %></ul></nav>
+    <% end %>
+  </div>
+  <div class="wrap site-footer__legal">
+    <p>© <%= Time.zone.today.year %> <%= store.company_name.presence || store.name %><% if store.company_tax_id.present? %>　統一編號 <%= store.company_tax_id %><% end %></p>
+    <p><%= link_to "訂單查詢", order_lookup_path %></p>
+  </div>
+<% end %>

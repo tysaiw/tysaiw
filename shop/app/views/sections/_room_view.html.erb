@@ -1,0 +1,24 @@
+<% product = @context[:product] %>
+<% width, height = product.display_size %>
+<% if width && product.wall_image %>
+  <% furniture_width = { "sofa" => 210, "bench" => 140, "console" => 120 }.fetch(section["furniture"]) %>
+  <% scene_width = [ 430, width + 120 ].max.round %>
+  <% center_y = [ 84, height / 2 + 16 ].max.round %>
+  <% floor_y = center_y + 150 %>
+  <% center_x = scene_width / 2.0 %>
+  <% x, y = (center_x - width / 2).round(1), (center_y - height / 2).round(1) %>
+  <%= section_tag section, css: "room" do %>
+    <div class="wrap"><%= section_heading section %></div>
+    <svg class="room__scene" viewBox="0 0 <%= scene_width %> <%= floor_y + 40 %>" preserveAspectRatio="xMidYMax meet" role="img" aria-label="<%= product.title %>掛在牆上與家具的大小比例" data-room data-center-x="<%= center_x %>" data-center-y="<%= center_y %>">
+      <%= render "sections/scene_defs", id: section.id %>
+      <%= render "sections/scene_floor", y: floor_y %>
+      <ellipse fill="url(#spot-<%= section.id %>)" cx="<%= center_x %>" cy="<%= center_y - 6 %>" rx="<%= (width * 0.6 + 90).round %>" ry="<%= (height * 0.6 + 60).round %>"/>
+      <rect class="scene-shadow" data-room-part="shadow" x="<%= x + 1 %>" y="<%= y + 5 %>" width="<%= width %>" height="<%= height %>" filter="url(#soft-<%= section.id %>)"/>
+      <rect class="scene-frame" data-room-part="frame" x="<%= x %>" y="<%= y %>" width="<%= width %>" height="<%= height %>"/>
+      <image data-room-part="image" href="<%= media_path(product.wall_image.public_id, "medium") %>" x="<%= x %>" y="<%= y %>" width="<%= width %>" height="<%= height %>" preserveAspectRatio="xMidYMid slice"/>
+      <%= render "sections/figures/#{section["furniture"]}", x: center_x - furniture_width / 2.0, floor: floor_y + 18 %>
+      <% if section["person"] %><%= render "sections/figures/person", x: center_x + furniture_width / 2.0 + 24, floor: floor_y + 28 %><% end %>
+    </svg>
+    <div class="wrap"><p class="room__note">作品 <span data-room-label><%= format("%g", height) %> × <%= format("%g", width) %> cm</span>，中心離地 150 公分。家具寬 <%= furniture_width %> 公分。</p></div>
+  <% end %>
+<% end %>

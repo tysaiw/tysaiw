@@ -1,0 +1,38 @@
+<%# locals: (product:) %>
+<% first = product.variants.find(&:in_stock?) || product.variants.first %>
+<% state = product.original_state %>
+<div class="buy-box" id="buy">
+  <% if state.in?(%i[sold held]) %>
+    <p class="buy-box__state"><%= status_dot(state) %><%= original_state_label(state) %></p>
+    <p class="buy-box__hint"><%= state == :held ? "有人正在付款。如果對方沒有完成，這件作品會重新開放。" : "這件原作已經有主人了。想知道有沒有相近的作品，可以留言給我們。" %></p>
+    <% if state == :sold || @inquiry %><%= render "storefront/inquiry_form", product: product %><% end %>
+  <% elsif product.price_on_request? %>
+    <p class="buy-box__price">價格洽詢</p>
+    <%= render "storefront/inquiry_form", product: %>
+  <% else %>
+    <p class="buy-box__price">
+      <span data-variants-target="price"><%= money(first.price) %></span>
+      <s data-variants-target="compare" <%= "hidden" unless first.discounted? %>><%= money(first.compare_at_price) if first.discounted? %></s>
+    </p>
+    <%= form_with url: cart_items_path, class: "buy-form", data: { cart_form: true, action: "change->variants#select" } do |form| %>
+      <%= hidden_field_tag :product, product.slug, id: nil %>
+      <% product.options.each_with_index do |option, index| %>
+        <fieldset class="options">
+          <legend><%= option[:name] %></legend>
+          <div class="options__list">
+            <% option[:values].each do |value| %>
+              <label class="option"><%= radio_button_tag "options[#{index}]", value, first.option_at(index) == value, id: nil, data: { variants_target: "option", index: } %><span><%= value %></span></label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+      <div class="buy-form__row">
+        <% unless product.original_work? %>
+          <label class="quantity">數量 <%= number_field_tag :quantity, 1, min: 1, max: first.max_quantity.clamp(1, Variant::MAX_PER_ORDER), inputmode: "numeric", id: nil, data: { variants_target: "quantity" } %></label>
+        <% end %>
+        <button class="button button--wide" data-variants-target="submit" <%= "disabled" unless product.available? %>><%= product.available? ? "放進購物車" : "已售完" %></button>
+      </div>
+      <p class="buy-box__hint" data-variants-target="stock"><% if first.track_inventory? && first.in_stock? && first.available <= 3 && !product.original_work? %>剩 <%= first.available %> 件<% end %></p>
+    <% end %>
+  <% end %>
+</div>

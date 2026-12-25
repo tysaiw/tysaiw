@@ -1,0 +1,7 @@
+<%= email_title "訂單成立，等你繳費" %>
+<% if @order.test? %><%= email_note "這是測試訂單，沒有真的收款。" %><% end %>
+<%= email_text "請在期限前用下面的資料付款，金額要完全一樣。" %>
+<%= email_facts payment_facts(@payment) %>
+<%= email_note(@payment.provider == "bank_transfer" ? "匯款備註請填訂單編號 #{@order.number}。我們對到帳就會寄信通知你。" : "繳費後最晚約一小時會更新，更新時會再寄信通知你。") %>
+<%= email_button "看訂單", @order_url %>
+<%= render "mailer_shared/order_lines", order: @order %>

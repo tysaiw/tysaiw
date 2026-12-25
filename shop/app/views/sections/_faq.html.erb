@@ -1,0 +1,13 @@
+<% items = section.visible_blocks.select { |block| block["question"].present? } %>
+<% if items.any? || preview? %>
+  <%= section_tag section do %>
+    <div class="wrap faq">
+      <%= section_heading section %>
+      <div class="faq__list">
+        <% items.each do |block| %>
+          <details><summary><%= block["question"] %></summary><div class="rich"><%= rich block["answer"] %></div></details>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

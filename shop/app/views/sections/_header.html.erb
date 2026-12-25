@@ -1,0 +1,53 @@
+<% items = menu_items(section["menu"]) %>
+<%= section_tag section, :header, css: [ "site-header", "site-header--#{section["layout"]}", ("site-header--sticky" if section["sticky"]) ] do %>
+  <div class="wrap site-header__inner">
+    <%= link_to root_path, class: "brand" do %>
+      <% if (logo = theme_image(section["logo"])) %>
+        <%= image_tag media_path(logo.public_id, "small"), alt: store.name, height: section["logo_height"], width: (section["logo_height"] * logo.aspect).round %>
+      <% else %><%= store.name %><% end %>
+    <% end %>
+
+    <nav class="site-nav" aria-label="主選單">
+      <ul>
+        <% items.each do |item| %>
+          <li>
+            <% if item.children.any? %>
+              <details class="site-nav__group" name="site-nav">
+                <summary><%= item.label %></summary>
+                <ul>
+                  <li><%= smart_link "全部#{item.label}", item.url %></li>
+                  <% item.children.each do |child| %><li><%= smart_link child.label, child.url %></li><% end %>
+                </ul>
+              </details>
+            <% else %>
+              <%= smart_link item.label, item.url, aria: { current: ("page" if request.path == item.url) } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <div class="site-tools">
+      <% if section["show_search"] %><%= link_to "搜尋", search_path %><% end %>
+      <%= link_to cart_path, class: "cart-link" do %>購物車<span class="cart-link__count" data-cart-count <%= "hidden" if cart_count.zero? %>><%= cart_count %></span><% end %>
+      <button type="button" class="menu-button" data-menu-open aria-haspopup="dialog">選單</button>
+    </div>
+  </div>
+
+  <dialog class="mobile-menu" data-menu aria-label="選單">
+    <div class="mobile-menu__top">
+      <span class="brand"><%= store.name %></span>
+      <form method="dialog"><button class="menu-button menu-button--close">關閉</button></form>
+    </div>
+    <ul class="mobile-menu__list">
+      <% items.each do |item| %>
+        <li>
+          <%= smart_link item.label, item.url %>
+          <% if item.children.any? %><ul><% item.children.each do |child| %><li><%= smart_link child.label, child.url %></li><% end %></ul><% end %>
+        </li>
+      <% end %>
+      <% if section["show_search"] %><li><%= link_to "搜尋", search_path %></li><% end %>
+      <li><%= link_to "訂單查詢", order_lookup_path %></li>
+    </ul>
+  </dialog>
+<% end %>

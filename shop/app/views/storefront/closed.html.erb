@@ -1,0 +1,4 @@
+<% content_for :title, "暫停營業" %>
+<h1 class="page-title"><%= store.name %></h1>
+<p><%= store.closed_message %></p>
+<p class="hint"><%= link_to "查詢已經下的訂單", order_lookup_path %></p>

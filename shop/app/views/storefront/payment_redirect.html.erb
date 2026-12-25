@@ -1,0 +1,12 @@
+<% content_for :title, "前往付款" %>
+<h1 class="page-title">正在帶你去付款</h1>
+<p>訂單 <%= @order.number %> 已經成立。如果頁面沒有自動跳轉，請按下面的按鈕。</p>
+<% if @redirect.form? %>
+  <%= form_with url: @redirect.url, method: :post, authenticity_token: false, enforce_utf8: false, data: { controller: "handoff", handoff_back_value: order_path(@order) } do %>
+    <% @redirect.fields.each do |name, value| %><input type="hidden" name="<%= name %>" value="<%= value %>"><% end %>
+    <button class="button">前往付款</button>
+  <% end %>
+<% else %>
+  <p><%= link_to "前往付款", @redirect.url, class: "button", data: { controller: "handoff", handoff_back_value: order_path(@order) } %></p>
+<% end %>
+<p class="hint"><%= link_to "改用其他付款方式", order_path(@order) %></p>

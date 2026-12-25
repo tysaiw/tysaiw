@@ -1,0 +1,19 @@
+<% artwork = featured_artwork(section) %>
+<%= section_tag section, css: [ "wall-hero", "wall-hero--#{section["side"]}", "wall-hero--#{section["direction"]}", "height-#{section["height"]}" ] do %>
+  <div class="wall-hero__light" aria-hidden="true"></div>
+  <div class="wrap wall-hero__room">
+    <div class="wall-hero__lettering">
+      <%= section_heading section, css: "display" %>
+      <% if section["text"].present? %><p class="wall-hero__text"><%= multiline section["text"] %></p><% end %>
+      <%= section_button section %>
+    </div>
+    <% if artwork&.wall_image %>
+      <div class="wall-hero__hang">
+        <%= link_to product_path(artwork), class: "work work--hero", aria: { label: "看作品：#{artwork.title}" } do %>
+          <%= media_image artwork.wall_image, eager: true, sizes: "(max-width: 800px) 88vw, 48vw", alt: artwork.wall_image.alt.presence || artwork.title %>
+        <% end %>
+        <%= render "shared/wall_label", product: artwork %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

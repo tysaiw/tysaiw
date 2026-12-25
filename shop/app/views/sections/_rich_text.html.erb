@@ -1,0 +1,6 @@
+<%= section_tag section do %>
+  <div class="wrap measure-<%= section["width"] %> align-<%= section["align"] %>">
+    <%= section_heading section %>
+    <div class="rich"><%= rich section["body"] %></div>
+  </div>
+<% end %>

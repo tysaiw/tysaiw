@@ -1,0 +1,7 @@
+<%# locals: (record:) %>
+<% if record.errors.any? %>
+  <div class="form-errors" role="alert" tabindex="-1" data-form-errors>
+    <p>有 <%= record.errors.count %> 個地方要修改：</p>
+    <ul><% record.errors.each do |error| %><li><%= error.full_message %></li><% end %></ul>
+  </div>
+<% end %>

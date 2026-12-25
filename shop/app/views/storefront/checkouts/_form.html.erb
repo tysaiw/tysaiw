@@ -1,0 +1,97 @@
+<%# locals: (source:, url:, heading: "結帳") %>
+<% error = ->(field) { @form.errors[field].first } %>
+<% shipping_methods = @form.shipping_methods %>
+<%= form_with model: @form, scope: :checkout_form, url:, method: :post, class: "wrap checkout", data: { controller: "checkout", checkout_subtotal_value: source.subtotal, action: "change->checkout#refresh submit->checkout#lock" } do |form| %>
+  <div class="checkout__fields">
+    <% if heading %><h1 class="page-title"><%= heading %></h1><% end %>
+    <% if @notice %><p class="form-errors" role="alert"><%= @notice %></p><% end %>
+    <%= render "shared/form_errors", record: @form %>
+
+    <fieldset class="panel">
+      <legend>聯絡資料</legend>
+      <div class="field"><%= form.label :customer_name, "收件人姓名" %><%= form.text_field :customer_name, required: true, maxlength: 40, autocomplete: "name", aria: { invalid: error.(:customer_name).present? } %></div>
+      <div class="field"><%= form.label :email, "Email" %><%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email", aria: { invalid: error.(:email).present?, describedby: "email-hint" } %><p class="hint" id="email-hint">訂單連結與出貨通知會寄到這裡</p></div>
+      <div class="field"><%= form.label :phone, "手機" %><%= form.telephone_field :phone, required: true, maxlength: 20, autocomplete: "tel", inputmode: "tel", placeholder: "0912345678", aria: { invalid: error.(:phone).present? } %></div>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>配送</legend>
+      <% if @form.fixed_shipping? %>
+        <p>作品專人配送，運費 <%= money(@form.shipping_fee) %></p>
+      <% elsif shipping_methods.empty? %>
+        <p class="form-errors">目前沒有可以配送這些商品的方式，請聯絡我們。</p>
+      <% else %>
+        <div class="choices">
+          <% shipping_methods.each_with_index do |method, index| %>
+            <% fee = method.fee_for(source.subtotal) %>
+            <label class="choice">
+              <%= form.radio_button :shipping_method_id, method.id, checked: @form.shipping_method_id ? @form.shipping_method_id == method.id : index.zero?, data: { fee:, address: method.requires_address?, checkout_target: "shipping" } %>
+              <span class="choice__label"><%= method.name %><% if method.description.present? %><small><%= method.description %></small><% end %></span>
+              <span class="choice__side"><%= fee.zero? ? "免運" : money(fee) %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <div class="address" data-checkout-target="address">
+        <div class="field-row">
+          <div class="field"><%= form.label :city, "縣市" %><%= form.select :city, options_for_select(TaiwanAddress.cities, @form.city), { include_blank: "請選擇" }, autocomplete: "address-level1", data: { checkout_target: "city", action: "checkout#filterDistricts" } %></div>
+          <div class="field"><%= form.label :district, "鄉鎮市區" %>
+            <select name="checkout_form[district]" id="checkout_form_district" autocomplete="address-level2" data-checkout-target="district">
+              <option value="">請選擇</option>
+              <% TaiwanAddress.cities.each do |city| %>
+                <optgroup label="<%= city %>">
+                  <% TaiwanAddress.districts(city).each do |district, code| %><option value="<%= district %>" <%= "selected" if @form.city == city && @form.district == district %>><%= code %> <%= district %></option><% end %>
+                </optgroup>
+              <% end %>
+            </select>
+          </div>
+        </div>
+        <div class="field"><%= form.label :address_line, "街道地址" %><%= form.text_field :address_line, maxlength: 120, autocomplete: "street-address", placeholder: "路名、巷弄、號、樓", aria: { invalid: error.(:address_line).present? } %></div>
+      </div>
+      <div class="field"><%= form.label :customer_note, "給我們的話（選填）" %><%= form.text_area :customer_note, rows: 2, maxlength: 500, placeholder: "方便收件的時間、管理室代收等" %></div>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>發票</legend>
+      <div class="choices choices--inline">
+        <% Order::INVOICE_TYPES.each do |key, label| %>
+          <label class="choice"><%= form.radio_button :invoice_type, key, data: { checkout_target: "invoice" } %><span class="choice__label"><%= label %></span></label>
+        <% end %>
+      </div>
+      <div class="field" data-invoice="personal"><%= form.label :invoice_carrier, "載具（選填）" %><%= form.text_field :invoice_carrier, maxlength: 16, placeholder: "手機條碼 /ABC1234", autocapitalize: "characters", autocomplete: "off" %></div>
+      <div class="field-row" data-invoice="company">
+        <div class="field"><%= form.label :invoice_tax_id, "統一編號" %><%= form.text_field :invoice_tax_id, inputmode: "numeric", maxlength: 8, autocomplete: "off" %></div>
+        <div class="field"><%= form.label :invoice_title, "公司抬頭" %><%= form.text_field :invoice_title, maxlength: 60, autocomplete: "organization" %></div>
+      </div>
+      <div class="field" data-invoice="donate"><%= form.label :invoice_love_code, "愛心碼" %><%= form.text_field :invoice_love_code, inputmode: "numeric", maxlength: 7, placeholder: "3 到 7 碼數字", autocomplete: "off" %></div>
+    </fieldset>
+
+    <fieldset class="panel">
+      <legend>付款方式</legend>
+      <%= render "storefront/payment_choices", choices: @form.payment_choices, name: "checkout_form[payment_choice]", selected: @form.payment_choice %>
+    </fieldset>
+  </div>
+
+  <aside class="checkout__summary">
+    <h2>訂單內容</h2>
+    <ul class="mini-lines">
+      <% source.lines.each do |line| %>
+        <li>
+          <span class="mini-lines__image"><%= media_image line.variant.image, sizes: "72px", alt: "" %></span>
+          <span class="mini-lines__name"><%= line.variant.product.title %><% if line.variant.title.present? %><small><%= line.variant.title %></small><% end %><small>× <%= line.quantity %></small></span>
+          <span><%= money(line.total) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <dl class="totals">
+      <div><dt>商品小計</dt><dd><%= money(source.subtotal) %></dd></div>
+      <% fee = @form.fixed_shipping? ? @form.shipping_fee : (@form.shipping_method || shipping_methods.first)&.fee_for(source.subtotal).to_i %>
+      <div><dt>運費</dt><dd data-checkout-target="fee"><%= fee.zero? ? "免運" : money(fee) %></dd></div>
+      <div class="totals__sum"><dt>應付金額</dt><dd data-checkout-target="total"><%= money(source.subtotal + fee) %></dd></div>
+    </dl>
+    <%= form.hidden_field :expected_total, value: source.subtotal + fee, data: { checkout_target: "expected" } %>
+    <label class="check check--agree"><%= form.check_box :agreed, { required: true }, "1", "0" %><span>我已閱讀並同意<%= link_to "購物條款", page_path("terms"), target: "_blank", rel: "noopener" %>與<%= link_to "隱私權政策", page_path("privacy"), target: "_blank", rel: "noopener" %></span></label>
+    <button class="button button--wide" data-checkout-target="submit">送出訂單並付款</button>
+    <p class="hint">卡號只會在金流公司的頁面上填，本站不會經手也不會儲存。</p>
+  </aside>
+<% end %>

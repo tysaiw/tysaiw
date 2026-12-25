@@ -1,0 +1,3 @@
+<% if tracking_config %>
+  <%= tag.script(ERB::Util.json_escape(tracking_config.merge(event: @tracking_event).compact.to_json).html_safe, type: "application/json", id: "tracking") %>
+<% end %>

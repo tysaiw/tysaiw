@@ -27,5 +27,8 @@ module Shop
     config.active_storage.variant_processor = :vips
 
     config.generators.system_tests = nil
+
+    # 正式環境的後台帳號一律要開兩步驟驗證
+    config.x.require_two_factor = Rails.env.production?
   end
 end

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <%= render "shared/storefront_head" %>
+  </head>
+  <body class="frame-<%= theme_document.tokens["frame"] %> buttons-<%= theme_document.tokens["button_shape"] %>">
+    <a class="skip-link" href="#main">跳到主要內容</a>
+    <% if @unpublished_preview %>
+      <p class="staff-banner">這是還沒上架的商品，只有登入後台的人看得到。</p>
+    <% end %>
+    <% unless store.open? || preview? %>
+      <p class="staff-banner">商店目前關閉中，只有登入後台的人看得到。</p>
+    <% end %>
+    <%= render_sections theme_document.group("header") %>
+    <%= render "shared/flash" %>
+    <main id="main">
+      <%= yield %>
+    </main>
+    <%= render_sections theme_document.group("footer") %>
+    <%= render "shared/cart_dialog" %>
+    <%= render "shared/tracking" %>
+  </body>
+</html>

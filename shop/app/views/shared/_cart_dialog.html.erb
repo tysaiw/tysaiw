@@ -1,0 +1,8 @@
+<dialog class="cart-dialog" data-cart-dialog aria-labelledby="cart-dialog-title">
+  <p class="cart-dialog__title" id="cart-dialog-title" data-cart-message>已放進購物車</p>
+  <p class="cart-dialog__line" data-cart-line></p>
+  <div class="cart-dialog__actions">
+    <%= link_to "看購物車", cart_path, class: "button" %>
+    <form method="dialog"><button class="button button--quiet">繼續逛</button></form>
+  </div>
+</dialog>

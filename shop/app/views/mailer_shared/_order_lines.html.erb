@@ -1,0 +1,12 @@
+<%# locals: (order:) %>
+<% cell = "#{EmailHelper::EMAIL_FONT}padding:10px 0;border-bottom:1px solid #dbe0de;font-size:16px;line-height:1.5;color:#17211e;vertical-align:top;" %>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dbe0de;border-collapse:collapse;">
+  <% order.order_items.each do |item| %>
+    <tr>
+      <td style="<%= cell %>"><%= item.title %><br><span style="font-size:14px;color:#59655f;"><%= [ item.variant_title.presence, "× #{item.quantity}" ].compact.join("　") %></span></td>
+      <td align="right" style="<%= cell %>white-space:nowrap;"><%= money(item.total) %></td>
+    </tr>
+  <% end %>
+  <tr><td style="<%= cell %>">運費<%= "（#{order.shipping_method_name}）" %></td><td align="right" style="<%= cell %>white-space:nowrap;"><%= order.shipping_fee.zero? ? "免運" : money(order.shipping_fee) %></td></tr>
+  <tr><td style="<%= cell %>font-weight:600;">總計</td><td align="right" style="<%= cell %>font-weight:600;white-space:nowrap;"><%= money(order.total) %></td></tr>
+</table>

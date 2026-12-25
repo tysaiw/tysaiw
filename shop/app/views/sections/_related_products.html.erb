@@ -1,0 +1,9 @@
+<% products = related_products(section, @context[:product]) %>
+<% if products.any? %>
+  <%= section_tag section do %>
+    <div class="wrap">
+      <%= section_heading section %>
+      <ul class="grid columns-4"><% products.each do |product| %><%= render "shared/product_card", product:, ratio: section["ratio"] %><% end %></ul>
+    </div>
+  <% end %>
+<% end %>

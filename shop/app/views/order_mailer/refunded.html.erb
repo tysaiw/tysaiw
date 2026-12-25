@@ -1,0 +1,4 @@
+<%= email_title "已退款 #{money(@refund.amount)}" %>
+<%= email_text "訂單 #{@order.number} 的退款已經送出。" %>
+<%= email_note(@refund.manual? ? "款項會退到你提供給我們的帳戶。" : "刷卡的退款會出現在信用卡帳單，入帳時間依發卡銀行而定，通常是 7 到 14 個工作天。") %>
+<%= email_button "看訂單", @order_url %>

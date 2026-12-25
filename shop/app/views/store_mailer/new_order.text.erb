@@ -1,0 +1,7 @@
+新訂單 <%= @order.number %>
+
+已付款 <%= money(@order.total) %>，等你出貨。
+
+<%= render "mailer_shared/order_lines", order: @order %>
+
+到後台處理：<%= admin_order_url(@order) %>

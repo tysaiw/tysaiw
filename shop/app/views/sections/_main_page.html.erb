@@ -1,0 +1,7 @@
+<% page = @context[:page] %>
+<%= section_tag section, :article do %>
+  <div class="wrap measure-<%= section["width"] %>">
+    <%= section_heading section, page.title, css: "page-title" %>
+    <div class="rich"><%= rich page.body %></div>
+  </div>
+<% end %>

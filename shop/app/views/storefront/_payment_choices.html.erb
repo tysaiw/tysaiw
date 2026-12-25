@@ -1,0 +1,14 @@
+<%# locals: (choices:, name:, selected: nil) %>
+<% if choices.empty? %>
+  <p class="form-errors">目前沒有可以用的付款方式，請聯絡我們。</p>
+<% else %>
+  <div class="choices">
+    <% choices.each_with_index do |choice, index| %>
+      <label class="choice">
+        <%= radio_button_tag name, choice.key, selected ? selected == choice.key : index.zero?, id: nil %>
+        <span class="choice__label"><%= choice.label %><% if choice.test? %><small class="test-mark">測試模式，不會真的收款</small><% end %></span>
+        <span class="choice__side"><%= choice.provider_label unless choice.label == choice.provider_label %></span>
+      </label>
+    <% end %>
+  </div>
+<% end %>

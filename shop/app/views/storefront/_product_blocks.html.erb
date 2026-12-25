@@ -1,0 +1,33 @@
+<%# locals: (section:, product:) %>
+<% section.visible_blocks.each do |block| %>
+  <% case block.type %>
+  <% when "title" %>
+    <div class="product-title">
+      <% if product.artwork? && product.artist_name.present? %><p class="product-title__artist"><%= product.artist_name %></p><% end %>
+      <%= section_heading section, product.title, css: "product-title__name" %>
+      <% line = product.artwork? ? [ product.artwork_year.presence, product.medium.presence, product.dimensions_label ].compact.join("，") : product.subtitle %>
+      <% if line.present? %><p class="product-title__line"><%= line %></p><% end %>
+      <% if product.artwork? && product.subtitle.present? %><p class="product-title__line"><%= product.subtitle %></p><% end %>
+    </div>
+  <% when "buy" %>
+    <%= render "storefront/buy_box", product: %>
+  <% when "details" %>
+    <% facts = artwork_facts(product) %>
+    <% if product.artwork? && facts.any? %>
+      <dl class="facts"><% facts.each do |label, value| %><div><dt><%= label %></dt><dd><%= value %></dd></div><% end %></dl>
+    <% end %>
+    <% if product.print? && product.original&.on_sale? %>
+      <p class="linked-work">依原作《<%= link_to product.original.title, product_path(product.original) %>》製作的複製畫。</p>
+    <% elsif product.original_work? && (prints = product.prints.on_sale.limit(3)).any? %>
+      <p class="linked-work">這件作品也有複製畫：<%= safe_join(prints.map { |print| link_to(print.title, product_path(print)) }, "、") %></p>
+    <% end %>
+  <% when "description" %>
+    <% if product.description.present? %><div class="rich product-description"><%= rich product.description %></div><% end %>
+  <% when "text" %>
+    <% if block["heading"].present? %>
+      <details class="product-note" <%= "open" unless block["collapsed"] %>><summary><%= block["heading"] %></summary><div class="rich"><%= rich block["body"] %></div></details>
+    <% elsif block["body"].present? %>
+      <div class="rich product-note"><%= rich block["body"] %></div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,4 @@
+<%= email_title "你的訂單連結" %>
+<%= email_text "用下面的連結可以查看訂單 #{@order.number} 的狀態。" %>
+<%= email_button "看訂單", @order_url %>
+<%= email_note "拿到連結的人都能看到這張訂單的收件資料，請不要轉寄。如果不是你要求的，忽略這封信就好。" %>

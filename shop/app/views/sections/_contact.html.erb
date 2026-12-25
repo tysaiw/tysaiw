@@ -1,0 +1,11 @@
+<%= section_tag section do %>
+  <div class="wrap contact">
+    <%= section_intro section %>
+    <dl class="contact__list">
+      <% if store.contact_phone.present? %><div><dt>電話</dt><dd><%= link_to store.contact_phone, "tel:#{store.contact_phone.gsub(/[^\d+]/, "")}" %></dd></div><% end %>
+      <% if store.contact_email.present? %><div><dt>信箱</dt><dd><%= mail_to store.contact_email %></dd></div><% end %>
+      <% if section["line"].present? %><div><dt>LINE</dt><dd><%= smart_link "加入官方帳號", section["line"] %></dd></div><% end %>
+      <% if store.contact_address.present? %><div><dt>地址</dt><dd><%= store.contact_address %><% if section["map_link"].present? %>　<%= smart_link "看地圖", section["map_link"] %><% end %></dd></div><% end %>
+    </dl>
+  </div>
+<% end %>

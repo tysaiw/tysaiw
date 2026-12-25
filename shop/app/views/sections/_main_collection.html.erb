@@ -1,0 +1,34 @@
+<% listing = @context[:listing] %>
+<% collection = listing.collection %>
+<% pagination = listing.pagination %>
+<%= section_tag section do %>
+  <div class="wrap">
+    <header class="section-intro">
+      <%= section_heading section, collection.title, css: "page-title" %>
+      <% if collection.description.present? %><div class="rich section-intro__text"><%= rich collection.description %></div><% end %>
+    </header>
+    <% if section["show_filter"] || section["show_sort"] %>
+      <%= form_with url: collection_path(collection.persisted? ? collection : "all"), method: :get, class: "listing-bar", data: { controller: "autosubmit" } do %>
+        <% if section["show_filter"] %>
+          <% if listing.kinds.many? %>
+            <label>種類 <%= select_tag :kind, options_for_select([ [ "全部", "" ] ] + listing.kinds.invert.to_a, listing.kind) %></label>
+          <% end %>
+          <label class="check"><%= check_box_tag :in_stock, "1", listing.in_stock %> 只看有現貨</label>
+        <% end %>
+        <% if section["show_sort"] %>
+          <label class="listing-bar__sort">排序 <%= select_tag :sort, options_for_select([ [ "預設", "" ] ] + Storefront::CollectionsController::SORTS.invert.to_a, listing.sort) %></label>
+        <% end %>
+        <button class="button button--quiet button--small" data-autosubmit-target="button">套用</button>
+        <p class="listing-bar__count"><%= pagination.total_count %> 件</p>
+      <% end %>
+    <% end %>
+    <% if pagination.records.any? %>
+      <ul class="grid columns-<%= section["columns"] %>">
+        <% pagination.records.each do |product| %><%= render "shared/product_card", product:, ratio: section["ratio"], sizes: "(max-width: 700px) 50vw, #{100 / section["columns"]}vw" %><% end %>
+      </ul>
+      <%= pagination_links pagination, **listing.filters %>
+    <% else %>
+      <p class="empty">沒有符合條件的商品。<% if listing.filters.any? %><%= link_to "清除篩選", collection_path(collection.persisted? ? collection : "all") %><% end %></p>
+    <% end %>
+  </div>
+<% end %>

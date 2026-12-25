@@ -1,0 +1,30 @@
+<% noindex = local_assigns.fetch(:noindex, false) || preview? || @unpublished_preview || content_for?(:noindex) %>
+<meta charset="utf-8">
+<title><%= page_title %></title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<% description = content_for(:description).presence || store.seo_description.presence || store.tagline %>
+<% if description.present? %><meta name="description" content="<%= description %>"><% end %>
+<% if noindex %>
+  <meta name="robots" content="noindex">
+<% else %>
+  <link rel="canonical" href="<%= content_for(:canonical).presence || "#{request.base_url}#{request.path}" %>">
+<% end %>
+<meta property="og:site_name" content="<%= store.name %>">
+<meta property="og:title" content="<%= content_for(:title).presence || store.name %>">
+<meta property="og:type" content="<%= content_for(:og_type).presence || "website" %>">
+<meta property="og:locale" content="zh_TW">
+<% if description.present? %><meta property="og:description" content="<%= description %>"><% end %>
+<% social_image = content_for(:social_image).presence || (store.social_image && media_url_for(store.social_image)) %>
+<% if social_image.present? %><meta property="og:image" content="<%= social_image %>"><meta name="twitter:card" content="summary_large_image"><% end %>
+<% if store.google_site_verification.present? %><meta name="google-site-verification" content="<%= store.google_site_verification %>"><% end %>
+<%= csrf_meta_tags %>
+<% if (fonts = ThemeKit::Tokens.google_fonts_url(theme_document.tokens)) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="<%= fonts %>" data-theme-fonts>
+<% end %>
+<%= stylesheet_link_tag "storefront" %>
+<link rel="stylesheet" href="<%= theme_stylesheet_path(v: theme_digest, theme_preview: theme_preview&.id) %>" data-theme-tokens>
+<link rel="icon" href="<%= (icon = theme_image(theme_document.group("header").last["logo"])) ? media_path(icon.public_id, "thumb") : "/icon.svg" %>">
+<%= javascript_importmap_tags "storefront" %>
+<%= yield :head %>

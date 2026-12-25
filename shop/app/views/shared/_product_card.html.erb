@@ -1,0 +1,23 @@
+<%# locals: (product:, ratio: "portrait", sizes: "(max-width: 700px) 50vw, 25vw") %>
+<% state = product.original_state %>
+<li class="card">
+  <%= link_to product_path(product), class: "card__link" do %>
+    <div class="card__media ratio-<%= ratio %> <%= "card__media--art" if product.flat_cover? %>">
+      <%= media_image product.cover, sizes:, alt: product.cover&.alt.presence || product.title %>
+    </div>
+    <div class="caption">
+      <span class="caption__title"><%= product.title %></span>
+      <% if (meta = product_meta(product)).present? %><span class="caption__meta"><%= meta %></span><% end %>
+      <span class="caption__price">
+        <% if state.in?(%i[sold held]) %>
+          <%= status_dot(state) %><%= original_state_label(state) %>
+        <% elsif !product.price_on_request? && !product.available? %>
+          已售完
+        <% else %>
+          <%= price_label(product) %>
+          <% if product.on_discount? %><s><%= money(product.variants.filter_map(&:compare_at_price).max) %></s><% end %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+</li>

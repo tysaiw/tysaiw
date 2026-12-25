@@ -1,0 +1,35 @@
+<% wall = ArtWall.new(section_products(section, fallback: Product.where(kind: "original")).presence || section_products(section, fallback: Product.artworks), gap: section["gap"], figure: section["figure"]) %>
+<% if wall.any? %>
+  <%= section_tag section, css: "art-wall", data: { controller: "wall" } do %>
+    <div class="wrap art-wall__intro">
+      <%= section_intro section %>
+      <div class="art-wall__controls" data-wall-target="controls" hidden>
+        <button type="button" data-action="wall#back" aria-label="往左看">←</button>
+        <button type="button" data-action="wall#forward" aria-label="往右看">→</button>
+      </div>
+    </div>
+    <div class="art-wall__scroller" data-wall-target="scroller" tabindex="0" role="group" aria-label="展牆，可以左右捲動">
+      <svg class="art-wall__scene" viewBox="0 0 <%= wall.width %> <%= wall.height %>" width="<%= wall.width.round %>" height="<%= wall.height.round %>">
+        <%= render "sections/scene_defs", id: section.id %>
+        <%= render "sections/scene_floor", y: wall.floor_y %>
+        <% wall.pieces.each do |piece| %>
+          <% product = piece.product %>
+          <% state = product.original_state.then { |value| value if value.in?(%i[sold held]) } %>
+          <ellipse fill="url(#spot-<%= section.id %>)" cx="<%= piece.center.round(1) %>" cy="<%= (piece.y + piece.height * 0.45).round(1) %>" rx="<%= (piece.width * 0.62 + 34).round(1) %>" ry="<%= (piece.height * 0.7 + 34).round(1) %>"/>
+          <a href="<%= product_path(product) %>" class="scene-work">
+            <title><%= [ product.title, product.artist_name.presence, "#{format("%g", piece.height)} × #{format("%g", piece.width)} cm" ].compact.join("，") %></title>
+            <rect class="scene-shadow" x="<%= piece.x + 1 %>" y="<%= piece.y + 4 %>" width="<%= piece.width %>" height="<%= piece.height %>" filter="url(#soft-<%= section.id %>)"/>
+            <rect class="scene-frame" x="<%= piece.x %>" y="<%= piece.y %>" width="<%= piece.width %>" height="<%= piece.height %>"/>
+            <image href="<%= media_path(product.wall_image.public_id, piece.width > 90 ? "medium" : "small") %>" x="<%= piece.x %>" y="<%= piece.y %>" width="<%= piece.width %>" height="<%= piece.height %>" preserveAspectRatio="xMidYMid slice"/>
+            <text class="scene-title" x="<%= piece.x %>" y="<%= (piece.bottom + 14).round(1) %>"><%= product.title.truncate(piece.label_length, omission: "…") %></text>
+            <text class="scene-meta" x="<%= (piece.x + (state ? 8 : 0)).round(1) %>" y="<%= (piece.bottom + 24).round(1) %>"><%= original_state_label(state) || price_label(product) %></text>
+            <% if state %>
+              <g class="scene-dot scene-dot--<%= state %>" transform="translate(<%= (piece.x + 2.8).round(1) %> <%= (piece.bottom + 21.7).round(1) %>)"><circle r="2.5"/><path d="M0-2.500a2.500 2.500 0 0 0 0 5z"/></g>
+            <% end %>
+          </a>
+        <% end %>
+        <% if wall.figure %><%= render "sections/figures/#{wall.figure}", x: wall.figure_x, floor: wall.height - 12 %><% end %>
+      </svg>
+    </div>
+  <% end %>
+<% end %>

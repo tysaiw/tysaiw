@@ -21,4 +21,5 @@ class Payment < ApplicationRecord
   def method_label = provider == "manual" ? "匯款／其他" : Gateways.for(provider).method_label(payment_method)
   def offline? = provider != "manual" && Gateways.for(provider).offline?(payment_method)
   def gateway = PaymentProvider.find_by!(code: provider).gateway(test_mode: test_mode)
+  def instructions? = virtual_account.present? || store_code.present?
 end

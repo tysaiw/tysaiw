@@ -1,0 +1,21 @@
+<% content_for :title, @term.present? ? "搜尋「#{@term}」" : "搜尋" %>
+<% content_for :noindex, "1" %>
+<section class="section" data-space="m">
+  <div class="wrap">
+    <h1 class="page-title">搜尋</h1>
+    <%= form_with url: search_path, method: :get, class: "search-form", role: "search" do %>
+      <label class="visually-hidden" for="q">關鍵字</label>
+      <%= search_field_tag :q, @term, placeholder: "商品名稱、創作者", autofocus: @term.blank?, maxlength: 60 %>
+      <button class="button">搜尋</button>
+    <% end %>
+    <% if @term.present? %>
+      <p class="search-count" role="status">「<%= @term %>」找到 <%= @pagination.total_count %> 件</p>
+      <% if @pagination.records.any? %>
+        <ul class="grid columns-4"><% @pagination.records.each do |product| %><%= render "shared/product_card", product:, ratio: "portrait" %><% end %></ul>
+        <%= pagination_links @pagination, q: @term %>
+      <% else %>
+        <p class="empty">換個短一點的關鍵字試試，或<%= link_to "看全部商品", collection_path("all") %>。</p>
+      <% end %>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,50 @@
+<% content_for :title, "購物車" %>
+<% content_for :noindex, "1" %>
+<% items = @cart.items_with_products %>
+<section class="section" data-space="m">
+  <div class="wrap">
+    <h1 class="page-title">購物車</h1>
+    <% if items.empty? %>
+      <p class="empty">購物車是空的。<%= link_to "去看看有什麼", collection_path("all") %></p>
+    <% else %>
+      <div class="cart">
+        <ul class="cart__lines">
+          <% items.each do |item| %>
+            <% variant = item.variant %><% product = variant.product %>
+            <li class="cart-line <%= "cart-line--problem" if item.problem %>">
+              <%= link_to product_path(product), class: "cart-line__image", tabindex: -1, aria: { hidden: true } do %><%= media_image variant.image, sizes: "120px", alt: "" %><% end %>
+              <div class="cart-line__name">
+                <%= link_to product.title, product_path(product) %>
+                <% if variant.title.present? %><span><%= variant.title %></span><% end %>
+                <span><%= money(variant.price) %></span>
+                <% if item.problem %><strong class="cart-line__problem"><%= item.problem %></strong><% end %>
+              </div>
+              <div class="cart-line__quantity">
+                <% if product.original_work? %>
+                  <span>1 件</span>
+                <% else %>
+                  <%= form_with url: cart_item_path(item), method: :patch, data: { controller: "autosubmit" } do %>
+                    <label class="visually-hidden" for="quantity_<%= item.id %>"><%= product.title %>的數量</label>
+                    <%= number_field_tag :quantity, item.quantity, min: 0, max: [ variant.max_quantity, item.quantity ].max, inputmode: "numeric", id: "quantity_#{item.id}" %>
+                    <button class="link-button" data-autosubmit-target="button">更新</button>
+                  <% end %>
+                <% end %>
+                <%= button_to "移除", cart_item_path(item), method: :delete, class: "link-button", aria: { label: "移除#{product.title}" } %>
+              </div>
+              <p class="cart-line__total"><%= money(variant.price * item.quantity) %></p>
+            </li>
+          <% end %>
+        </ul>
+        <aside class="cart__summary">
+          <dl class="totals"><div><dt>商品小計</dt><dd><%= money(@cart.subtotal) %></dd></div></dl>
+          <p class="hint">運費在下一步選好配送方式後計算。</p>
+          <% if items.all?(&:buyable?) %>
+            <%= link_to "結帳", checkout_path, class: "button button--wide" %>
+          <% else %>
+            <p class="cart-line__problem">請先處理上面標示的商品，再結帳。</p>
+          <% end %>
+        </aside>
+      </div>
+    <% end %>
+  </div>
+</section>

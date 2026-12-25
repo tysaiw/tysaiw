@@ -1,0 +1,7 @@
+收到款項了
+
+訂單 <%= @order.number %> 已付款，我們開始準備，寄出時會再通知你。
+
+<%= render "mailer_shared/order_lines", order: @order %>
+
+看訂單：<%= @order_url %>

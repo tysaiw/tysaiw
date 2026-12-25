@@ -1,0 +1,17 @@
+<% content_for :title, "訂單查詢" %>
+<% content_for :noindex, "1" %>
+<section class="section" data-space="m">
+  <div class="wrap measure-narrow">
+    <h1 class="page-title">訂單查詢</h1>
+    <% if params[:sent] == "1" %>
+      <p role="status">如果資料相符，訂單連結已經寄到下單時填的信箱。幾分鐘內沒收到，請看一下垃圾信匣。</p>
+    <% else %>
+      <p>填下單時的資料，我們會把訂單連結寄到你的信箱。</p>
+      <%= form_with url: order_lookup_path, class: "stack-form" do %>
+        <div class="field"><label for="number">訂單編號</label><%= text_field_tag :number, params[:number].to_s.first(20), required: true, maxlength: 20, placeholder: "261225-ABCDE", autocapitalize: "characters" %></div>
+        <div class="field"><label for="email">Email</label><%= email_field_tag :email, nil, required: true, maxlength: 254, autocomplete: "email" %></div>
+        <button class="button">寄訂單連結給我</button>
+      <% end %>
+    <% end %>
+  </div>
+</section>

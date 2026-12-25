@@ -1,0 +1,19 @@
+<% blocks = section.visible_blocks.filter_map { |block| (found = Collection.published.find_by(id: block["collection"])) && [ found, block["title"].presence, theme_image(block["image"]) ] } %>
+<% blocks = Collection.published.ordered.limit(section["columns"]).map { |found| [ found, nil, nil ] } if blocks.empty? %>
+<% if blocks.any? %>
+  <%= section_tag section do %>
+    <div class="wrap">
+      <%= section_intro section %>
+      <ul class="grid columns-<%= section["columns"] %>">
+        <% blocks.each do |collection, title, image| %>
+          <li class="card">
+            <%= link_to collection_path(collection), class: "card__link" do %>
+              <div class="card__media ratio-<%= section["ratio"] %>"><%= media_image image || collection.cover, sizes: "(max-width: 700px) 100vw, #{100 / section["columns"]}vw", alt: "" %></div>
+              <span class="caption"><span class="caption__title caption__title--large"><%= title || collection.title %></span></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

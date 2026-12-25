@@ -1,0 +1,12 @@
+<%# locals: (product:, price: true) %>
+<%# 展牌：創作者、作品名、年份、媒材、尺寸 %>
+<% state = product.original_state %>
+<div class="wall-label">
+  <% if product.artist_name.present? %><p class="wall-label__artist"><%= product.artist_name %></p><% end %>
+  <p class="wall-label__title"><%= product.title %><% if product.artwork_year.present? %><span>，<%= product.artwork_year %></span><% end %></p>
+  <% if product.medium.present? %><p><%= product.medium %></p><% end %>
+  <% if product.dimensions_label %><p><%= product.dimensions_label %></p><% end %>
+  <% if price %>
+    <p class="wall-label__price"><% if state.in?(%i[sold held]) %><%= status_dot(state) %><%= original_state_label(state) %><% else %><%= price_label(product) %><% end %></p>
+  <% end %>
+</div>

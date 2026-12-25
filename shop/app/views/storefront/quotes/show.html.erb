@@ -1,0 +1,15 @@
+<% content_for :title, "《#{@quote.product.title}》報價" %>
+<% if @quote.usable? %>
+  <div class="wrap quote-intro">
+    <h1 class="page-title">《<%= @quote.product.title %>》的報價</h1>
+    <% if @quote.message.present? %><p><%= multiline @quote.message %></p><% end %>
+    <p class="hint">這份報價保留到 <%= local_time(@quote.expires_at, "%Y/%m/%d %H:%M") %>，付款成功才會替你保留作品。</p>
+  </div>
+  <%= render "storefront/checkouts/form", source: @quote, url: quote_path(token: @quote.token), heading: nil %>
+<% else %>
+  <div class="wrap quote-closed">
+    <h1 class="page-title"><%= @quote.active_order&.paid? ? "這份報價已經付款" : "這份報價已經不能付款" %></h1>
+    <p><%= @quote.active_order ? "如果是你下的單，請用信裡的訂單連結查看進度。" : "可能是過了期限，或作品已經售出。請跟我們聯絡，我們再幫你確認。" %></p>
+    <% if store.contact_email.present? %><p><%= mail_to store.contact_email %></p><% end %>
+  </div>
+<% end %>

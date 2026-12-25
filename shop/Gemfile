@@ -10,6 +10,9 @@ gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
 
+# 商品說明與頁面的文字編輯器（只用到編輯器本身，不用 Action Text 的資料表）
+gem "action_text-trix"
+
 # 背景工作與快取都放在同一個 PostgreSQL，部署時不需要另外養 Redis
 gem "solid_queue"
 gem "solid_cache"

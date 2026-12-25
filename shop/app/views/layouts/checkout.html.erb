@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <%= render "shared/storefront_head", noindex: true %>
+  </head>
+  <body class="page-checkout frame-<%= theme_document.tokens["frame"] %> buttons-<%= theme_document.tokens["button_shape"] %>">
+    <a class="skip-link" href="#main">跳到主要內容</a>
+    <header class="checkout-bar">
+      <div class="wrap checkout-bar__inner">
+        <%= link_to store.name, root_path, class: "brand" %>
+        <% unless @quote %><%= link_to "回購物車", cart_path %><% end %>
+      </div>
+    </header>
+    <%= render "shared/flash" %>
+    <main id="main"><%= yield %></main>
+    <%= render "shared/tracking" %>
+  </body>
+</html>
