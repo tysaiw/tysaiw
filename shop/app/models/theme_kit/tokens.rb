@@ -37,7 +37,7 @@ module ThemeKit
       Field.new(:wall, :color, "牆面（頁面底色）", default: "#e9edeb"),
       Field.new(:panel, :color, "淺色塊", default: "#dde3e0"),
       Field.new(:ink, :color, "文字與反白區塊", default: "#1b2824"),
-      Field.new(:accent, :color, "強調色（紅點、連結）", default: "#c8281e"),
+      Field.new(:accent, :color, "強調色", default: "#c8281e"),
       Field.new(:button, :color, "按鈕底色", default: "#1b2824"),
       Field.new(:button_ink, :color, "按鈕文字", default: "#ffffff"),
       Field.new(:heading_font, :select, "標題字型", options: FONTS.transform_values(&:label), default: "noto_sans"),

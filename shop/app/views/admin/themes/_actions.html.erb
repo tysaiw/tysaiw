@@ -1,0 +1,13 @@
+<%# locals: (theme:) %>
+<details class="menu menu--left">
+  <summary class="button button--plain button--small">更多</summary>
+  <div class="menu__panel stack">
+    <%= form_with model: theme, url: admin_theme_path(theme), class: "inline-form", id: nil do |form| %>
+      <%= form.text_field :name, maxlength: 40, required: true, id: "theme_#{theme.id}_name", aria: { label: "版型名稱" } %><button class="button button--plain">改名</button>
+    <% end %>
+    <%= link_to "看草稿", root_path(theme_preview: theme.id), target: "_blank" %>
+    <%= link_to "發佈過的版本", admin_theme_theme_versions_path(theme) %>
+    <%= button_to "複製一份", duplicate_admin_theme_path(theme), class: "link-button" %>
+    <% unless theme.live? %><%= button_to "刪除", admin_theme_path(theme), method: :delete, class: "link-button danger-text", form: { data: { turbo_confirm: "刪除「#{theme.name}」？裡面的設定和版本都會一起刪掉，救不回來。" } } %><% end %>
+  </div>
+</details>

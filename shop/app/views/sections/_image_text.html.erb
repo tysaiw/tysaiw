@@ -1,11 +1,13 @@
 <% image = theme_image(section["image"]) %>
-<%= section_tag section do %>
-  <div class="wrap image-text image-text--<%= section["side"] %> split-<%= section["image_width"] %> <%= "image-text--no-image" unless image %>">
-    <% if image %><div class="image-text__media"><%= media_image image, sizes: "(max-width: 800px) 100vw, #{section["image_width"]}vw" %></div><% end %>
-    <div class="image-text__body">
-      <%= section_heading section %>
-      <div class="rich"><%= rich section["body"] %></div>
-      <%= section_button section %>
+<% if image || section["heading"].present? || section["body"].present? %>
+  <%= section_tag section do %>
+    <div class="wrap image-text image-text--<%= section["side"] %> split-<%= section["image_width"] %> <%= "image-text--no-image" unless image %>">
+      <% if image %><div class="image-text__media"><%= media_image image, sizes: "(max-width: 800px) 100vw, #{section["image_width"]}vw" %></div><% end %>
+      <div class="image-text__body">
+        <%= section_heading section %>
+        <div class="rich"><%= rich section["body"] %></div>
+        <%= section_button section %>
+      </div>
     </div>
-  </div>
+  <% end %>
 <% end %>

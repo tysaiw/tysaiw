@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="<%= fonts %>" data-theme-fonts>
 <% end %>
 <%= stylesheet_link_tag "storefront" %>
+<% if preview? %><%= stylesheet_link_tag "theme_preview" %><% end %>
 <link rel="stylesheet" href="<%= theme_stylesheet_path(v: theme_digest, theme_preview: theme_preview&.id) %>" data-theme-tokens>
 <link rel="icon" href="<%= (icon = theme_image(theme_document.group("header").last["logo"])) ? media_path(icon.public_id, "thumb") : "/icon.svg" %>">
 <%= javascript_importmap_tags "storefront" %>

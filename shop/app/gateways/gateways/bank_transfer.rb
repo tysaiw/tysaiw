@@ -5,10 +5,10 @@ module Gateways
     @code = "bank_transfer"
     @label = "銀行匯款"
     @credential_fields = [
-      Field.new(key: "bank_code", label: "銀行代碼", hint: "3 碼，例如 822", pattern: '\d{3}'),
-      Field.new(key: "bank_name", label: "銀行與分行"),
-      Field.new(key: "account_number", label: "帳號", pattern: '[\d-]{6,20}'),
-      Field.new(key: "account_name", label: "戶名")
+      Field.new(key: "bank_code", label: "銀行代碼", hint: "3 碼，例如 822", pattern: '\d{3}', secret: false),
+      Field.new(key: "bank_name", label: "銀行與分行", secret: false),
+      Field.new(key: "account_number", label: "帳號", hint: "6 到 20 碼數字", pattern: '[\d-]{6,20}', secret: false),
+      Field.new(key: "account_name", label: "戶名", secret: false)
     ].freeze
     @payment_methods = { "transfer" => PaymentMethod.new(label: "銀行匯款", offline: true) }.freeze
     @console_urls = {}.freeze

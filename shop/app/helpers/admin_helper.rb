@@ -103,6 +103,35 @@ module AdminHelper
     named.presence || source["referrer"].presence
   end
 
+  EVENT_OUTCOMES = {
+    "paid" => "已付款", "already_paid" => "已付款（重複通知，沒有再處理）", "awaiting" => "已取號", "failed" => "付款失敗", "pending" => "還沒付款",
+    "amount_mismatch" => "金額不符，沒有認列", "simulated" => "模擬付款，沒有認列"
+  }.freeze
+
+  def event_outcome(event) = EVENT_OUTCOMES.fetch(event.outcome, event.outcome)
+  def provider_name(code) = code == "manual" ? "人工登記" : Gateways.for(code).label
+
+  def provider_state(provider)
+    case provider.state
+    when :live then status(provider.modes.one? ? "使用中" : "正式收款中", "ok")
+    when :testing then status("測試模式", "wait")
+    else status("沒有使用", "off")
+    end
+  end
+
+  # 範本的配色小圖：牆面、作品、文字、按鈕
+  def preset_swatch(preset)
+    colors = preset.tokens
+    tag.svg(viewBox: "0 0 160 60", class: "preset__swatch", role: "img", aria: { label: "#{preset.name}的配色" }) do
+      safe_join([
+        tag.rect(width: 160, height: 60, fill: colors["wall"]), tag.rect(y: 46, width: 160, height: 14, fill: colors["panel"]),
+        tag.rect(x: 14, y: 14, width: 46, height: 5, fill: colors["ink"]), tag.rect(x: 14, y: 24, width: 32, height: 3, fill: colors["ink"]),
+        tag.rect(x: 14, y: 33, width: 22, height: 7, rx: [ colors["corner"].to_i / 4, 3 ].min, fill: colors["button"]),
+        tag.rect(x: 98, y: 9, width: 30, height: 33, fill: colors["ink"]), tag.rect(x: 101, y: 12, width: 24, height: 27, fill: colors["panel"]), tag.circle(cx: 113, cy: 24, r: 5, fill: colors["accent"])
+      ])
+    end
+  end
+
   # 填連結時的建議清單
   def link_suggestions
     @link_suggestions ||= [ [ "首頁", "/" ], [ "所有商品", "/collections/all" ], [ "所有系列", "/collections" ], [ "搜尋", "/search" ], [ "訂單查詢", "/orders/lookup" ] ] +

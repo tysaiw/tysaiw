@@ -72,6 +72,7 @@ Rails.application.routes.draw do
         post :mark_paid
         post :resend_link
         post :resolve_attention
+        post :query_payments
       end
       resources :refunds, only: %i[create]
     end

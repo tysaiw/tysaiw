@@ -4,9 +4,9 @@ module Gateways
     @code = "ecpay"
     @label = "綠界 ECPay"
     @credential_fields = [
-      Field.new(key: "merchant_id", label: "特店編號 MerchantID", hint: "7 碼數字", pattern: '\d{7,10}'),
-      Field.new(key: "hash_key", label: "HashKey", hint: "16 碼"),
-      Field.new(key: "hash_iv", label: "HashIV", hint: "16 碼")
+      Field.new(key: "merchant_id", label: "特店編號 MerchantID", hint: "7 碼數字", pattern: '\d{7,10}', secret: false),
+      Field.new(key: "hash_key", label: "HashKey", hint: "16 碼", pattern: "[A-Za-z0-9]{16}"),
+      Field.new(key: "hash_iv", label: "HashIV", hint: "16 碼", pattern: "[A-Za-z0-9]{16}")
     ].freeze
     @payment_methods = {
       "credit" => PaymentMethod.new(label: "信用卡"),
@@ -20,11 +20,10 @@ module Gateways
     # 綠界官方文件公布的共用測試特店，任何人都能用
     @public_test_credentials = { "merchant_id" => "3002607", "hash_key" => "pwFHCqoQZGmho4w6", "hash_iv" => "EkRm7iFT261dpevs" }.freeze
     @setup_steps = [
-      "先用測試模式。按「填入官方測試帳號」就能開始，不需要申請。",
-      "按「測試連線」，看到成功代表金鑰正確。",
-      "回前台下一張單，測試卡號 4311-9522-2222-2222，有效期限填未來的月份，安全碼任意 3 碼，簡訊驗證碼 1234。",
-      "到綠界申請特店並通過審核後，在廠商後台「系統開發管理／系統介接設定」取得正式的三組資料填進來。",
-      "關閉測試模式，再按一次「測試連線」。"
+      "按「填入官方測試帳號並測試」就能開始，不需要申請。",
+      "登入後台的狀態下到前台買一件，測試卡號 4311-9522-2222-2222，有效期限填未來的月份，安全碼任意 3 碼，簡訊驗證碼 1234。",
+      "到綠界申請特店。審核通過後，在廠商後台「系統開發管理／系統介接設定」複製正式的三組資料，填進「正式金鑰」。",
+      "在最後一步選「正式收款」並儲存，然後自己買一件最便宜的商品確認。"
     ].freeze
 
     HOSTS = { true => "https://payment-stage.ecpay.com.tw", false => "https://payment.ecpay.com.tw" }.freeze

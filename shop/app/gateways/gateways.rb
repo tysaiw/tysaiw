@@ -26,8 +26,9 @@ module Gateways
     end
   end
 
-  Field = Data.define(:key, :label, :hint, :pattern, :optional) do
-    def initialize(key:, label:, hint: "", pattern: nil, optional: false) = super
+  # secret：存進去之後就不再完整顯示
+  Field = Data.define(:key, :label, :hint, :pattern, :optional, :secret) do
+    def initialize(key:, label:, hint: "", pattern: nil, optional: false, secret: true) = super
   end
 
   PaymentMethod = Data.define(:label, :offline, :min, :max) do

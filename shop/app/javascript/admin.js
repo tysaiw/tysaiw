@@ -13,6 +13,7 @@ import LibraryController from "admin/library_controller"
 import MenuEditorController from "admin/menu_editor_controller"
 import ProductListController from "admin/product_list_controller"
 import RichTextController from "admin/rich_text_controller"
+import ShotController from "admin/shot_controller"
 import SwitchController from "admin/switch_controller"
 import VariantsController from "admin/variants_controller"
 
@@ -33,6 +34,7 @@ application.register("library", LibraryController)
 application.register("menu-editor", MenuEditorController)
 application.register("product-list", ProductListController)
 application.register("rich-text", RichTextController)
+application.register("shot", ShotController)
 application.register("switch", SwitchController)
 application.register("variants", VariantsController)
 

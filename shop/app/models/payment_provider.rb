@@ -6,8 +6,9 @@ class PaymentProvider < ApplicationRecord
 
   validates :code, uniqueness: true, inclusion: { in: ->(_) { Gateways.codes } }
   validate :credentials_present_when_enabled
+  validate :credentials_well_formed, if: :credentials_changed?
 
-  before_save { self.enabled_methods = enabled_methods & gateway_class.payment_methods.keys }
+  before_validation :normalize_choices
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -40,6 +41,23 @@ class PaymentProvider < ApplicationRecord
     end
   end
 
+  # 目前的狀態：off 沒啟用、testing 測試中、live 正式收款
+  def state
+    return :off unless enabled? && configured?
+
+    test_mode? ? :testing : :live
+  end
+
+  # 匯款沒有金流公司，不分測試與正式
+  def modes = code == "bank_transfer" ? [ false ] : [ true, false ]
+
+  # 上一次測試連線的結果
+  def check_result(test_mode:) = checks[test_mode ? "test" : "live"]
+
+  def record_check!(test_mode:, ok:, message:)
+    update!(checks: checks.merge((test_mode ? "test" : "live") => { "ok" => ok, "message" => message.to_s.first(300), "at" => Time.current.iso8601 }))
+  end
+
   def gateway_class = Gateways.for(code)
   def gateway(test_mode: self.test_mode) = gateway_class.new(credentials: credentials_for(test_mode), test_mode:)
   def label = gateway_class.label
@@ -65,7 +83,30 @@ class PaymentProvider < ApplicationRecord
     value.length > 8 ? "••••••#{value.last(3)}" : "••••••"
   end
 
+  # 不算機密的欄位（特店編號、匯款帳戶）直接顯示，方便核對
+  def visible_credential(field, test_mode:) = field.secret ? nil : credentials_for(test_mode)[field.key]
+
   private
+    def normalize_choices
+      self.enabled_methods = enabled_methods & gateway_class.payment_methods.keys
+      # 只有一種付款方式的金流不用另外勾選
+      self.enabled_methods = gateway_class.payment_methods.keys if gateway_class.payment_methods.one?
+      self.test_mode = false if modes == [ false ]
+    end
+
+    # 少複製一碼、多一個空白是最常見的串接錯誤，存檔時就先擋下來
+    def credentials_well_formed
+      modes.each do |test_mode|
+        gateway_class.credential_fields.each do |field|
+          value = credentials_for(test_mode)[field.key].to_s
+          next if value.empty? || field.pattern.nil? || value.match?(/\A(?:#{field.pattern})\z/)
+
+          prefix = modes.size > 1 ? "#{test_mode ? "測試" : "正式"}金鑰的" : ""
+          errors.add(:base, "#{prefix}#{field.label} 格式不對，應該是#{field.hint}，你填的是 #{value.length} 碼")
+        end
+      end
+    end
+
     def credentials_present_when_enabled
       errors.add(:base, "啟用前請先填完金鑰") if enabled? && !configured?
       errors.add(:base, "至少要勾選一種付款方式") if enabled? && enabled_methods.empty?

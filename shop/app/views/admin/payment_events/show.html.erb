@@ -1,0 +1,11 @@
+<%= page_head "#{provider_name(@event.provider)}：#{@event.kind_label}", back: [ "往來紀錄", admin_payment_events_path ], note: local_time(@event.created_at, "%Y/%m/%d %H:%M:%S") %>
+<div class="card narrow">
+  <dl class="facts">
+    <div><dt>結果</dt><dd><%= event_outcome @event %></dd></div>
+    <div><dt>簽章</dt><dd><%= @event.verified.nil? ? "不適用" : (@event.verified? ? "正確" : "不符，這筆沒有被採用") %></dd></div>
+    <% if @event.payment %><div><dt>訂單</dt><dd><%= link_to @event.payment.order.number, admin_order_path(@event.payment.order) %></dd></div><div><dt>交易編號</dt><dd class="mono"><%= @event.payment.merchant_trade_no %></dd></div><% end %>
+    <% if @event.ip_address %><div><dt>來源 IP</dt><dd class="mono"><%= @event.ip_address %></dd></div><% end %>
+  </dl>
+  <h2>內容</h2>
+  <pre class="code-block"><%= JSON.pretty_generate(@event.payload) %></pre>
+</div>

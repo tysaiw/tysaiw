@@ -126,7 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.datetime "updated_at", null: false
     t.index ["product_id"], name: "index_inquiries_on_product_id"
     t.index ["status", "created_at"], name: "index_inquiries_on_status_and_created_at"
-    t.check_constraint "status::text = ANY (ARRAY['open'::character varying::text, 'quoted'::character varying::text, 'won'::character varying::text, 'closed'::character varying::text])", name: "inquiries_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'quoted'::character varying, 'won'::character varying, 'closed'::character varying]::text[])", name: "inquiries_status_known"
   end
 
   create_table "integrations", force: :cascade do |t|
@@ -227,7 +227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.index ["product_id"], name: "index_order_items_on_product_id"
     t.index ["variant_id"], name: "index_order_items_on_variant_id"
     t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
-    t.check_constraint "stock_state::text = ANY (ARRAY['none'::character varying::text, 'reserved'::character varying::text, 'sold'::character varying::text, 'released'::character varying::text])", name: "order_items_stock_state_known"
+    t.check_constraint "stock_state::text = ANY (ARRAY['none'::character varying, 'reserved'::character varying, 'sold'::character varying, 'released'::character varying]::text[])", name: "order_items_stock_state_known"
     t.check_constraint "unit_price >= 0", name: "order_items_price_not_negative"
   end
 
@@ -283,8 +283,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.index ["quote_id"], name: "index_orders_on_quote_id"
     t.index ["reserved_until"], name: "index_orders_on_reserved_until", where: "(((payment_status)::text = 'pending'::text) AND (cancelled_at IS NULL))"
     t.index ["shipping_method_id"], name: "index_orders_on_shipping_method_id"
-    t.check_constraint "fulfillment_status::text = ANY (ARRAY['unfulfilled'::character varying::text, 'shipped'::character varying::text, 'delivered'::character varying::text])", name: "orders_fulfillment_status_known"
-    t.check_constraint "payment_status::text = ANY (ARRAY['pending'::character varying::text, 'paid'::character varying::text, 'partially_refunded'::character varying::text, 'refunded'::character varying::text])", name: "orders_payment_status_known"
+    t.check_constraint "fulfillment_status::text = ANY (ARRAY['unfulfilled'::character varying, 'shipped'::character varying, 'delivered'::character varying]::text[])", name: "orders_fulfillment_status_known"
+    t.check_constraint "payment_status::text = ANY (ARRAY['pending'::character varying, 'paid'::character varying, 'partially_refunded'::character varying, 'refunded'::character varying]::text[])", name: "orders_payment_status_known"
     t.check_constraint "refunded_total >= 0 AND refunded_total <= total", name: "orders_refund_within_total"
     t.check_constraint "total = (subtotal + shipping_fee)", name: "orders_total_adds_up"
     t.check_constraint "total >= 0 AND subtotal >= 0 AND shipping_fee >= 0", name: "orders_amounts_not_negative"
@@ -322,9 +322,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.text "credentials"
     t.string "enabled_methods", default: [], null: false, array: true
     t.integer "position", default: 0, null: false
-    t.datetime "last_checked_at"
-    t.boolean "last_check_ok"
-    t.string "last_check_message"
+    t.jsonb "checks", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_payment_providers_on_code", unique: true
@@ -361,7 +359,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.index ["status", "created_at"], name: "index_payments_on_status_and_created_at"
     t.check_constraint "amount > 0", name: "payments_amount_positive"
     t.check_constraint "refunded_amount >= 0 AND refunded_amount <= amount", name: "payments_refund_within_amount"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'awaiting'::character varying::text, 'paid'::character varying::text, 'failed'::character varying::text, 'expired'::character varying::text])", name: "payments_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'awaiting'::character varying, 'paid'::character varying, 'failed'::character varying, 'expired'::character varying]::text[])", name: "payments_status_known"
   end
 
   create_table "product_images", force: :cascade do |t|
@@ -403,9 +401,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.index ["original_id"], name: "index_products_on_original_id"
     t.index ["slug"], name: "index_products_on_slug", unique: true
     t.index ["status", "publish_at", "unpublish_at"], name: "index_products_on_status_and_publish_at_and_unpublish_at"
-    t.check_constraint "kind::text = ANY (ARRAY['standard'::character varying::text, 'original'::character varying::text, 'print'::character varying::text])", name: "products_kind_known"
-    t.check_constraint "shipping_class::text = ANY (ARRAY['standard'::character varying::text, 'art'::character varying::text])", name: "products_shipping_class_known"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'active'::character varying::text, 'archived'::character varying::text])", name: "products_status_known"
+    t.check_constraint "kind::text = ANY (ARRAY['standard'::character varying, 'original'::character varying, 'print'::character varying]::text[])", name: "products_kind_known"
+    t.check_constraint "shipping_class::text = ANY (ARRAY['standard'::character varying, 'art'::character varying]::text[])", name: "products_shipping_class_known"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'active'::character varying, 'archived'::character varying]::text[])", name: "products_status_known"
   end
 
   create_table "quotes", force: :cascade do |t|
@@ -445,7 +443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.index ["payment_id"], name: "index_refunds_on_payment_id"
     t.index ["user_id"], name: "index_refunds_on_user_id"
     t.check_constraint "amount > 0", name: "refunds_amount_positive"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text, 'unknown'::character varying::text])", name: "refunds_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'unknown'::character varying]::text[])", name: "refunds_status_known"
   end
 
   create_table "shipping_methods", force: :cascade do |t|
@@ -684,7 +682,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((email_address)::text)", name: "index_users_on_lower_email", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['owner'::character varying::text, 'manager'::character varying::text, 'editor'::character varying::text])", name: "users_role_known"
+    t.check_constraint "role::text = ANY (ARRAY['owner'::character varying, 'manager'::character varying, 'editor'::character varying]::text[])", name: "users_role_known"
   end
 
   create_table "variants", force: :cascade do |t|

@@ -1,0 +1,7 @@
+/* 只在編輯版型時載入：在預覽畫面上標出滑鼠指到與正在編輯的區塊 */
+html[data-editing] [data-section-id] { cursor: pointer; }
+html[data-editing] [data-section-id]:hover { outline: 2px solid #1f6feb; outline-offset: -2px; }
+html[data-editing] [data-section-id].is-selected { outline: 3px solid #1f6feb; outline-offset: -3px; }
+.preview-empty { color: var(--fg-soft); text-align: center; }
+/* 每改一個字都會重畫區塊，進場動畫會一直重播 */
+html[data-editing] *, html[data-editing] *::before, html[data-editing] *::after { animation: none !important; transition: none !important; }

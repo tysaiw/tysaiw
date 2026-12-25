@@ -32,7 +32,7 @@ module Gateways
       raise OutcomeUnknown, "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
       response.body.to_s.dup.force_encoding(Encoding::UTF_8).scrub("?")
-    rescue Net::OpenTimeout, Errno::ECONNREFUSED, SocketError, OpenSSL::SSL::SSLError => error
+    rescue Net::OpenTimeout, Errno::ECONNREFUSED, SocketError, OpenSSL::SSL::SSLError, Net::ProtocolError => error
       # 連線根本沒建立，對方不可能處理到這個請求
       raise Rejected.new("無法連線到金流主機：#{error.message}", code: "connect")
     rescue Timeout::Error, SystemCallError, IOError, Net::HTTPBadResponse => error

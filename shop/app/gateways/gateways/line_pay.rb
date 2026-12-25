@@ -7,8 +7,8 @@ module Gateways
     @code = "line_pay"
     @label = "LINE Pay"
     @credential_fields = [
-      Field.new(key: "channel_id", label: "Channel ID", hint: "10 碼數字", pattern: '\d{6,15}'),
-      Field.new(key: "channel_secret", label: "Channel Secret Key", hint: "32 碼")
+      Field.new(key: "channel_id", label: "Channel ID", hint: "10 碼數字", pattern: '\d{6,15}', secret: false),
+      Field.new(key: "channel_secret", label: "Channel Secret Key", hint: "32 碼", pattern: "[A-Za-z0-9]{32}")
     ].freeze
     @payment_methods = { "line_pay" => PaymentMethod.new(label: "LINE Pay") }.freeze
     @console_urls = { test: "https://developers-pay.line.me/sandbox", live: "https://pay.line.me/" }.freeze
@@ -16,9 +16,9 @@ module Gateways
     @setup_steps = [
       "到 developers-pay.line.me/sandbox 用 Email 申請沙箱帳號，幾分鐘內會收到登入資訊。",
       "登入商家後台，在「管理付款連結／管理連結金鑰」取得 Channel ID 與 Channel Secret Key。",
-      "填進來後按「測試連線」。如果出現權限錯誤，請確認沒有開啟 IP 限制，或把這台主機的 IP 加進去。",
-      "回前台用 LINE Pay 下一張單。沙箱會顯示模擬付款頁，不會真的扣款。",
-      "正式商店審核通過後，換成正式的 Channel 資料並關閉測試模式。"
+      "填進「測試金鑰」後按「儲存並測試連線」。如果出現權限錯誤，請確認沒有開啟 IP 限制，或把這台主機的 IP 加進去。",
+      "登入後台的狀態下到前台用 LINE Pay 買一件。沙箱會顯示模擬付款頁，不會真的扣款。",
+      "正式商店審核通過後，把正式的 Channel 資料填進「正式金鑰」，最後一步選「正式收款」。"
     ].freeze
 
     HOSTS = { true => "https://sandbox-api-pay.line.me", false => "https://api-pay.line.me" }.freeze

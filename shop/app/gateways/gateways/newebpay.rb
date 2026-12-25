@@ -4,9 +4,9 @@ module Gateways
     @code = "newebpay"
     @label = "藍新 NewebPay"
     @credential_fields = [
-      Field.new(key: "merchant_id", label: "商店代號 MerchantID", hint: "MS 開頭", pattern: "[A-Za-z0-9]{6,15}"),
-      Field.new(key: "hash_key", label: "HashKey", hint: "32 碼"),
-      Field.new(key: "hash_iv", label: "HashIV", hint: "16 碼")
+      Field.new(key: "merchant_id", label: "商店代號 MerchantID", hint: "MS 開頭", pattern: "[A-Za-z0-9]{6,15}", secret: false),
+      Field.new(key: "hash_key", label: "HashKey", hint: "32 碼", pattern: "[A-Za-z0-9]{32}"),
+      Field.new(key: "hash_iv", label: "HashIV", hint: "16 碼", pattern: "[A-Za-z0-9]{16}")
     ].freeze
     @payment_methods = {
       "credit" => PaymentMethod.new(label: "信用卡"),
@@ -22,9 +22,9 @@ module Gateways
     @setup_steps = [
       "到藍新測試站 cwww.newebpay.com 註冊並建立一間測試商店（跟正式站是分開的帳號）。",
       "在「會員中心／商店管理／商店資料設定」啟用要用的付款方式，並從「詳細資料」複製商店代號、HashKey、HashIV。",
-      "填進來後按「測試連線」，看到成功代表金鑰正確。",
-      "回前台下一張單，測試卡號 4000-2211-1111-1111，有效期限與末三碼任意填。",
-      "正式站同樣的步驟再做一次，換成正式的三組資料並關閉測試模式。"
+      "填進「測試金鑰」後按「儲存並測試連線」。",
+      "登入後台的狀態下到前台買一件，測試卡號 4000-2211-1111-1111，有效期限與末三碼任意填。",
+      "到正式站 www.newebpay.com 申請並通過審核後，把正式的三組資料填進「正式金鑰」，最後一步選「正式收款」。"
     ].freeze
 
     HOSTS = { true => "https://ccore.newebpay.com", false => "https://core.newebpay.com" }.freeze

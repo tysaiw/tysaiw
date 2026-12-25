@@ -1,0 +1,50 @@
+<% live, others = @themes.partition(&:live?) %>
+<%= page_head "版型", note: "同時只有一套在用。其他的可以慢慢改，改好再換上。" %>
+<div class="stack">
+  <% live.each do |theme| %>
+    <section class="card theme-live">
+      <div class="theme-shot" data-controller="shot"><iframe src="<%= root_path(theme_preview: theme.id) %>" title="「<%= theme.name %>」首頁縮圖" tabindex="-1" loading="lazy" inert></iframe></div>
+      <div class="stack">
+        <div>
+          <p><%= status "使用中", "ok" %></p>
+          <h2 class="theme-live__name"><%= theme.name %></h2>
+          <p class="muted"><%= theme.published_at ? "上次發佈 #{local_time(theme.published_at, "%Y/%m/%d %H:%M")}" : "還沒發佈過" %></p>
+          <% if theme.unpublished_changes? %><p class="notice">有還沒發佈的修改，顧客看不到。</p><% end %>
+        </div>
+        <div class="actions">
+          <%= link_to "編輯", editor_admin_theme_path(theme), class: "button", data: { turbo: false } %>
+          <%= render "actions", theme: %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+
+  <% if others.any? %>
+    <h2>其他版型</h2>
+    <ul class="theme-grid">
+      <% others.each do |theme| %>
+        <li class="card">
+          <div class="theme-shot" data-controller="shot"><iframe src="<%= root_path(theme_preview: theme.id) %>" title="「<%= theme.name %>」首頁縮圖" tabindex="-1" loading="lazy" inert></iframe></div>
+          <h3><%= theme.name %></h3>
+          <div class="actions">
+            <%= link_to "編輯", editor_admin_theme_path(theme), class: "button button--plain button--small", data: { turbo: false } %>
+            <%= button_to "換上", activate_admin_theme_path(theme), class: "button button--plain button--small", form: { data: { turbo_confirm: "顧客會馬上看到「#{theme.name}」。要換上嗎？" } } %>
+            <%= render "actions", theme: %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h2>從範本新增</h2>
+  <ul class="theme-grid">
+    <% @presets.each do |preset| %>
+      <li class="card preset">
+        <%= preset_swatch preset %>
+        <h3><%= preset.name %></h3>
+        <p class="muted"><%= preset.summary %></p>
+        <%= button_to "用這個範本", admin_themes_path, params: { preset: preset.key }, class: "button button--plain button--small", form: { data: { turbo: false } } %>
+      </li>
+    <% end %>
+  </ul>
+</div>

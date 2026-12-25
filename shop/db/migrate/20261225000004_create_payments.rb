@@ -7,9 +7,8 @@ class CreatePayments < ActiveRecord::Migration[8.1]
       t.text :credentials
       t.string :enabled_methods, array: true, null: false, default: []
       t.integer :position, null: false, default: 0
-      t.datetime :last_checked_at
-      t.boolean :last_check_ok
-      t.string :last_check_message
+      # 測試連線的結果，測試與正式分開記：{"test" => {"ok", "message", "at"}, "live" => {...}}
+      t.jsonb :checks, null: false, default: {}
       t.timestamps
     end
 

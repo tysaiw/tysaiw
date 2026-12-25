@@ -341,3 +341,27 @@ details[open] > summary { margin-bottom: .85rem; }
 .split-list small { display: block; }
 .dialog__head .actions { flex-wrap: nowrap; }
 .dialog__head input[type=search] { width: min(16rem, 40vw); }
+.provider-list { display: grid; gap: .75rem; }
+.provider-list > li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 6.5rem; gap: .5rem 1.5rem; align-items: center; }
+.provider-list > li > .button { justify-self: end; }
+.provider-list > li > * + * { margin-top: 0; }
+.provider-list h2 a { text-decoration: none; }
+.provider-list h2 a:hover { text-decoration: underline; }
+.provider-list small { display: block; }
+.health li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.health li:last-child { border-bottom: 0; }
+.health .status { white-space: normal; }
+.health small { display: block; padding-left: 1rem; color: var(--soft); }
+pre.code-block { margin: 0; }
+@media (max-width: 55rem) { .provider-list > li { grid-template-columns: 1fr; justify-items: start; } .provider-list > li > .button { justify-self: start; } }
+/* ── 版型清單：縮圖是真的首頁縮小顯示 ───────────────────────────── */
+.theme-shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--sunken); }
+.theme-shot iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.theme-live { display: grid; gap: 1.5rem; align-items: start; }
+.theme-live > * + * { margin-top: 0; }
+.theme-live__name { font-size: 1.35rem; margin-block: .3rem; }
+.theme-live .notice { margin-top: .85rem; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.25rem; }
+.preset__swatch { width: 100%; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+.menu--left > .menu__panel { right: auto; left: 0; }
+@media (min-width: 62rem) { .theme-live { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }

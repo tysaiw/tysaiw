@@ -1,0 +1,84 @@
+<% gateway = @provider.gateway_class; two_modes = @provider.modes.size > 1 %>
+<%= page_head @provider.label, back: [ "金流", admin_payment_providers_path ] do %>
+  <%= provider_state @provider %>
+  <%= link_to "往來紀錄", admin_payment_events_path(provider: @provider.code), class: "button button--plain" %>
+<% end %>
+<div class="columns columns--wide">
+  <%= form_with model: @provider, url: admin_payment_provider_path(@provider), scope: :provider, method: :patch, class: "stack", autocomplete: "off", data: { controller: "dirty", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+    <%= form.errors_summary %>
+    <% @provider.modes.each do |test_mode| %>
+      <section class="card">
+        <div class="card__head">
+          <h2><%= two_modes ? (test_mode ? "1　測試金鑰" : "#{gateway.payment_methods.size > 1 ? 3 : 2}　正式金鑰") : "收款帳戶" %></h2>
+          <% if (result = @provider.check_result(test_mode:)) %><%= status(result["ok"] ? "連線正常" : "沒有通過", result["ok"] ? "ok" : "bad") %><% end %>
+        </div>
+        <% if test_mode && gateway.public_test_credentials %>
+          <p>綠界有公開的共用測試帳號，不用申請就能試。<button form="use-test-account" class="button button--plain button--small">填入官方測試帳號並測試</button></p>
+        <% end %>
+        <div class="row row--<%= gateway.credential_fields.size > 3 ? 2 : gateway.credential_fields.size %>">
+          <% gateway.credential_fields.each do |field| %>
+            <% scope = test_mode ? "test" : "live"; saved = @provider.masked_credential(field.key, test_mode:) %>
+            <div class="field">
+              <%= label_tag "#{scope}_#{field.key}", field.label + (field.optional ? "（選填）" : "") %>
+              <%= text_field_tag "provider[#{scope}][#{field.key}]", @provider.visible_credential(field, test_mode:), id: "#{scope}_#{field.key}", placeholder: (saved if field.secret), pattern: field.pattern, maxlength: 120, autocomplete: "off", autocapitalize: "none", spellcheck: false, class: "mono" %>
+              <p class="field__hint"><%= [ field.hint.presence, ("已儲存，留空就不改" if saved && field.secret) ].compact.join("。") %></p>
+            </div>
+          <% end %>
+        </div>
+        <% if two_modes %>
+          <div class="actions"><button class="button button--plain" name="check" value="<%= test_mode ? "test" : "live" %>">儲存並測試連線</button>
+          <% if result %><span class="section-note"><%= result["message"] %>（<%= local_time(Time.zone.parse(result["at"]), "%m/%d %H:%M") %>）</span><% end %></div>
+        <% end %>
+      </section>
+      <% if test_mode && gateway.payment_methods.size > 1 %>
+        <section class="card">
+          <h2>2　付款方式</h2>
+          <p class="section-note">先到金流後台確認有開通，再勾選。沒開通的方式，客人選了會付不了款。</p>
+          <%= hidden_field_tag "provider[enabled_methods][]", "", id: nil %>
+          <div class="choices">
+            <% gateway.payment_methods.each do |key, method| %>
+              <label class="check"><%= check_box_tag "provider[enabled_methods][]", key, @provider.enabled_methods.include?(key), id: nil %>
+                <span><%= method.label %><small><%= [ ("單筆 #{money(method.min)} 到 #{money(method.max)}" if method.max < 1_000_000), ("單筆 #{money(method.min)} 以上" if method.max >= 1_000_000 && method.min > 1), ("先取號，之後再繳費" if method.offline) ].compact.join("，") %></small></span></label>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    <% end %>
+    <section class="card">
+      <h2><%= two_modes ? "#{gateway.payment_methods.size > 1 ? 4 : 3}　開始收款" : "啟用" %></h2>
+      <% current = @provider.enabled? ? (@provider.test_mode? && two_modes ? "testing" : "live") : "off" %>
+      <fieldset class="choices">
+        <legend class="sr-only">狀態</legend>
+        <label class="check"><%= radio_button_tag "provider[state]", "off", current == "off", id: nil %><span>不使用</span></label>
+        <% if two_modes %><label class="check"><%= radio_button_tag "provider[state]", "testing", current == "testing", id: nil %><span>測試模式<small>不會真的收款。正式上線後，只有登入後台的人看得到</small></span></label><% end %>
+        <label class="check"><%= radio_button_tag "provider[state]", "live", current == "live", id: nil %><span><%= two_modes ? "正式收款" : "開放匯款付款" %><small><%= two_modes ? "儲存時會先測試正式金鑰，通過才會切換" : "顧客下單後會看到上面的帳戶" %></small></span></label>
+      </fieldset>
+    </section>
+    <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_payment_providers_path %></div>
+  <% end %>
+  <div class="stack">
+    <% if two_modes && @provider.enabled? %>
+      <section class="card">
+        <h2>串接狀況</h2>
+        <ul class="health">
+          <% Payments::Health.new(@provider, base_url: request.base_url).items.each do |item| %>
+            <li><%= status item.title, { ok: "ok", wait: "wait", bad: "bad" }.fetch(item.state) %><small><%= item.hint %></small></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+    <section class="card">
+      <h2>怎麼設定</h2>
+      <ol class="steps"><% gateway.setup_steps.each do |step| %><li><span><%= step %></span></li><% end %></ol>
+      <% if gateway.console_urls.any? %><p><%= link_to "測試後台", gateway.console_urls[:test], target: "_blank", rel: "noopener" %>　<%= link_to "正式後台", gateway.console_urls[:live], target: "_blank", rel: "noopener" %></p><% end %>
+    </section>
+    <% if two_modes && @provider.code != "line_pay" %>
+      <section class="card" data-controller="copy">
+        <h2>付款通知網址</h2>
+        <p class="section-note">每筆訂單送出時會自動帶給金流公司，不用到他們的後台設定。防火牆要放行時才用得到。</p>
+        <div class="copy-row"><code class="code-block" data-copy-target="value"><%= payment_notify_url(provider: @provider.code) %></code><button type="button" class="button button--plain button--small" data-copy-target="button" data-action="copy#copy">複製</button></div>
+      </section>
+    <% end %>
+  </div>
+</div>
+<%= form_with url: use_test_account_admin_payment_provider_path(@provider), id: "use-test-account" do %><% end %>

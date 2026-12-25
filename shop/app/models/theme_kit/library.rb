@@ -52,7 +52,7 @@ module ThemeKit
         field :height, :select, "高度", options: { m: "中", l: "大", full: "滿版" }, default: "l"
       end
 
-      add.call(:hero, "滿版圖片", on: anywhere, limit: 4, summary: "大圖加標題與按鈕") do
+      add.call(:hero, "滿版圖片", on: anywhere, limit: 4, summary: "大圖加標題與按鈕", starter: { settings: { heading: "在這裡寫標題" } }) do
         field :image, :image, "圖片"
         field :heading, :text, "標題", max_length: 60
         field :text, :textarea, "說明", max_length: 240
@@ -96,7 +96,7 @@ module ThemeKit
         end
       end
 
-      add.call(:image_text, "圖文並排", on: anywhere) do
+      add.call(:image_text, "圖文並排", on: anywhere, summary: "一張圖配一段文字", starter: { settings: { heading: "在這裡寫標題", body: "<p>在這裡寫內容。</p>" } }) do
         field :image, :image, "圖片"
         field :heading, :text, "標題", max_length: 60
         field :body, :richtext, "內文"
@@ -106,14 +106,14 @@ module ThemeKit
         field :image_width, :range, "圖片寬度", min: 35, max: 65, step: 5, default: 50, unit: "%"
       end
 
-      add.call(:rich_text, "文字", on: anywhere) do
+      add.call(:rich_text, "文字", on: anywhere, summary: "標題加一段內文", starter: { settings: { heading: "在這裡寫標題", body: "<p>在這裡寫內容。</p>" } }) do
         field :heading, :text, "標題", max_length: 60
         field :body, :richtext, "內文"
         field :align, :select, "對齊", options: { left: "靠左", center: "置中" }, default: "left"
         field :width, :select, "寬度", options: { narrow: "窄", normal: "一般", wide: "寬" }, default: "normal"
       end
 
-      add.call(:gallery, "圖片集", on: anywhere, block_limit: 20) do
+      add.call(:gallery, "圖片集", on: anywhere, block_limit: 20, summary: "多張圖片並排，可以加圖說", starter: { blocks: [ { type: "image" }, { type: "image" }, { type: "image" } ] }) do
         field :heading, :text, "標題", max_length: 60
         field :layout, :select, "排法", options: { row: "同高並排", grid: "格狀" }, default: "row"
         field :row_height, :select, "圖片大小", options: { s: "小", m: "中", l: "大" }, default: "m"
@@ -124,12 +124,12 @@ module ThemeKit
         end
       end
 
-      add.call(:quote, "引言", on: anywhere) do
+      add.call(:quote, "引言", on: anywhere, summary: "放大的一段話", starter: { settings: { text: "在這裡寫一句話" } }) do
         field :text, :textarea, "內容", max_length: 300
         field :source, :text, "出處", max_length: 80
       end
 
-      add.call(:faq, "問與答", on: anywhere, block_limit: 20) do
+      add.call(:faq, "問與答", on: anywhere, block_limit: 20, summary: "點開才看得到回答", starter: { settings: { heading: "常見問題" }, blocks: [ { type: "item", settings: { question: "在這裡寫問題", answer: "<p>在這裡寫回答。</p>" } } ] }) do
         field :heading, :text, "標題", max_length: 60
         block :item, "問題", limit: 20 do
           field :question, :text, "問題", max_length: 120
@@ -144,7 +144,7 @@ module ThemeKit
         field :line, :link, "LINE 官方帳號網址"
       end
 
-      add.call(:divider, "分隔", on: anywhere) do
+      add.call(:divider, "分隔", on: anywhere, summary: "一條線或一段留白") do
         field :line, :toggle, "顯示線條", default: true
       end
 
@@ -180,7 +180,7 @@ module ThemeKit
         field :person, :toggle, "加一個 165 公分的人", default: false
       end
 
-      add.call(:related_products, "相關商品", on: %w[product artwork], limit: 2) do
+      add.call(:related_products, "相關商品", on: %w[product artwork], limit: 2, summary: "同系列或同一位創作者的其他作品") do
         field :heading, :text, "標題", default: "也可以看看", max_length: 60
         field :source, :select, "挑選方式", options: { collection: "同系列", artist: "同一位創作者", newest: "最新上架" }, default: "collection"
         field :limit, :range, "最多幾件", min: 2, max: 8, default: 4

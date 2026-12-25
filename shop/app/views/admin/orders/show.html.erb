@@ -62,6 +62,9 @@
           <div class="num"><%= state_tag refund.status_label, refund.status %><br>−<%= money(refund.amount) %></div>
         </div>
       <% end %>
+      <% if @order.payments.any? { |payment| payment.status.in?(%w[pending awaiting]) && !payment.provider.in?(%w[manual bank_transfer]) } %>
+        <div class="actions"><%= button_to "向金流查詢結果", query_payments_admin_order_path(@order), class: "button button--plain button--small" %><span class="section-note">顧客說付了款，這裡卻沒更新時使用。</span></div>
+      <% end %>
       <% if can?(:payments) && @order.payments.any? %><p><%= link_to "看與金流的往來紀錄", admin_payment_events_path(order: @order.number) %></p><% end %>
       <%= render "refund_form", order: @order, open: @refund_open if can?(:refunds) && @order.payments.any? { |payment| payment.refundable_amount.positive? } %>
     </section>

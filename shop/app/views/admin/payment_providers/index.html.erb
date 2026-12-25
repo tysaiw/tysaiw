@@ -1,0 +1,16 @@
+<%= page_head "金流", note: "每一家都能先用測試模式跑完流程。上線後，測試中的付款方式只有登入後台的人看得到。" do %><%= link_to "往來紀錄", admin_payment_events_path, class: "button button--plain" %><% end %>
+<ul class="provider-list">
+  <% @providers.each do |provider| %>
+    <li class="card">
+      <div class="provider-list__main">
+        <h2><%= link_to provider.label, edit_admin_payment_provider_path(provider) %></h2>
+        <p class="muted"><%= provider.gateway_class.payment_methods.values.map(&:label).join("、") %></p>
+      </div>
+      <div class="provider-list__state">
+        <%= provider_state provider %>
+        <% if (result = provider.check_result(test_mode: provider.test_mode?)) %><small class="<%= result["ok"] ? "muted" : "danger-text" %>"><%= result["message"] %></small><% end %>
+      </div>
+      <%= link_to(provider.state == :off ? "開始設定" : "管理", edit_admin_payment_provider_path(provider), class: "button #{"button--plain" unless provider.state == :off && !provider.configured?}") %>
+    </li>
+  <% end %>
+</ul>

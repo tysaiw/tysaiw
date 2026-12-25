@@ -1,6 +1,12 @@
 module SectionsHelper
-  def render_sections(sections)
-    safe_join(sections.reject(&:hidden).map { |section| render("sections/#{section.type}", section:) })
+  # placeholders：編輯版型時，還沒填內容的區塊也要看得到、點得到
+  def render_sections(sections, placeholders: false)
+    safe_join(sections.reject(&:hidden).map do |section|
+      html = render("sections/#{section.type}", section:)
+      next html unless placeholders && preview? && html.blank?
+
+      section_tag(section, :div, css: "preview-empty") { tag.p("「#{section.label}」還沒有內容", class: "wrap") }
+    end)
   end
 
   def section_tag(section, tag_name = :section, css: nil, **options, &block)

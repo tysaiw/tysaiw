@@ -3,9 +3,10 @@ module ThemeKit
   class SectionType
     BlockType = Data.define(:key, :label, :fields, :limit)
 
-    attr_reader :key, :label, :summary, :templates, :limit, :fields, :blocks, :block_limit
+    attr_reader :key, :label, :summary, :templates, :limit, :fields, :blocks, :block_limit, :starter
 
-    def initialize(key, label, on:, summary: "", limit: 10, required: false, styled: true, block_limit: 16, &definition)
+    # starter：在編輯器新增這種區塊時先放進去的內容，免得加進來是一片空白
+    def initialize(key, label, on:, summary: "", limit: 10, required: false, styled: true, block_limit: 16, starter: {}, &definition)
       @key = key.to_s
       @label = label
       @summary = summary
@@ -13,6 +14,7 @@ module ThemeKit
       @limit = limit
       @required = required
       @block_limit = block_limit
+      @starter = starter
       @fields = []
       @blocks = {}
       instance_eval(&definition) if definition
@@ -36,7 +38,7 @@ module ThemeKit
 
     def to_schema
       {
-        key:, label:, summary:, templates:, limit:, required: required?, block_limit:, fields: fields.map(&:to_schema),
+        key:, label:, summary:, templates:, limit:, required: required?, block_limit:, starter:, fields: fields.map(&:to_schema),
         blocks: blocks.values.map { |type| { key: type.key, label: type.label, limit: type.limit, fields: type.fields.map(&:to_schema) } }
       }
     end

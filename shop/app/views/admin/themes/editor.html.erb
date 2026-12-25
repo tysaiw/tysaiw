@@ -1,0 +1,53 @@
+<% admin_title "編輯「#{@theme.name}」" %>
+<div class="editor" data-controller="theme-editor" data-panel="list" data-view="edit">
+  <%= json_data @state, data: { theme_editor_target: "state" } %>
+  <header class="editor__bar">
+    <div class="editor__where">
+      <%= link_to "← 版型", admin_themes_path, class: "page-head__back" %>
+      <h1><%= @theme.name %></h1>
+      <span class="editor__live" data-theme-editor-target="live"></span>
+    </div>
+    <div class="editor__view">
+      <label class="sr-only" for="template">要編輯的頁面</label>
+      <select id="template" data-theme-editor-target="template" data-action="theme-editor#changeTemplate">
+        <% ThemeKit::TEMPLATES.each do |key, label| %><option value="<%= key %>"><%= label %></option><% end %>
+      </select>
+      <div class="segmented" role="group" aria-label="預覽寬度">
+        <button type="button" data-theme-editor-target="device" data-device="desktop" aria-pressed="true" data-action="theme-editor#changeDevice">電腦</button>
+        <button type="button" data-theme-editor-target="device" data-device="mobile" aria-pressed="false" data-action="theme-editor#changeDevice">手機</button>
+      </div>
+      <button type="button" class="button button--plain button--small editor__peek" data-theme-editor-target="peek" data-action="theme-editor#peek">看預覽</button>
+    </div>
+    <div class="editor__actions">
+      <p class="editor__status" role="status" data-theme-editor-target="status"></p>
+      <span class="editor__history" data-theme-editor-target="history"></span>
+      <details class="menu">
+        <summary class="button button--plain button--small">更多</summary>
+        <div class="menu__panel stack">
+          <%= link_to "在新分頁看草稿", root_path(theme_preview: @theme.id), target: "_blank" %>
+          <%= link_to "發佈過的版本", admin_theme_theme_versions_path(@theme) %>
+          <button type="button" class="link-button" data-action="theme-editor#discard">放棄還沒發佈的修改</button>
+        </div>
+      </details>
+      <button type="button" class="button button--small" data-theme-editor-target="publish" data-action="theme-editor#publish">發佈</button>
+    </div>
+  </header>
+
+  <nav class="editor__list" aria-label="頁面內容">
+    <div class="editor__tabs" role="group" aria-label="編輯什麼">
+      <button type="button" aria-pressed="true" data-theme-editor-target="tab" data-tab="sections" data-action="theme-editor#changeTab">區塊</button>
+      <button type="button" aria-pressed="false" data-theme-editor-target="tab" data-tab="style" data-action="theme-editor#changeTab">顏色與字型</button>
+    </div>
+    <div class="editor__sections" data-theme-editor-target="list"></div>
+  </nav>
+
+  <main class="editor__stage" id="main" data-theme-editor-target="stage">
+    <iframe title="草稿預覽" data-theme-editor-target="frame"></iframe>
+    <div class="editor__problem" data-theme-editor-target="problem" hidden></div>
+  </main>
+
+  <section class="editor__panel" aria-label="設定" data-theme-editor-target="panel" tabindex="-1"></section>
+
+  <datalist id="link-suggestions"><% link_suggestions.each do |label, url| %><option value="<%= url %>"><%= label %></option><% end %></datalist>
+  <%= form_with url: discard_admin_theme_path(@theme), data: { theme_editor_target: "discardForm" }, hidden: true do %><% end %>
+</div>

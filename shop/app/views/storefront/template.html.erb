@@ -20,11 +20,11 @@
     content_for :description, @context[:page].seo_description.presence || RichText.plain(@context[:page].body)
   end
 %>
-<%= render_sections theme_document.template(@template) %>
+<%= render_sections theme_document.template(@template), placeholders: true %>
 <% if @template.in?(%w[product artwork]) %>
   <%= json_ld product_json_ld(@context[:product]) %>
   <% @tracking_event = { name: "view_item", currency: "TWD", value: @context[:product].price_range.first, items: [ { item_id: @context[:product].slug, item_name: @context[:product].title, price: @context[:product].price_range.first } ] } unless @context[:product].price_on_request? %>
 <% elsif @template == "home" %>
   <%= json_ld({ "@context": "https://schema.org", "@type": "Store", name: store.name, url: root_url, telephone: store.contact_phone.presence, email: store.contact_email.presence, address: store.contact_address.presence }) %>
 <% end %>
-<% if preview? %><%= tag.div(hidden: true, data: { theme_preview_ready: true }) %><% end %>
+<% if preview? %><%= tag.div(hidden: true, data: { theme_preview_ready: @template }) %><% end %>

@@ -1,0 +1,16 @@
+<%= page_head "「#{@theme.name}」發佈過的版本", back: [ "版型", admin_themes_path ], note: "還原會放進草稿，你看過再按發佈。最多留 #{Theme::KEEP_VERSIONS} 份。" %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">時間</th><th scope="col">發佈的人</th><th scope="col"><span class="sr-only">動作</span></th></tr></thead>
+    <tbody>
+      <% @versions.each_with_index do |version, index| %>
+        <tr>
+          <td><%= local_time(version.created_at, "%Y/%m/%d %H:%M") %><% if index.zero? %>　<span class="muted">最近一次發佈</span><% end %></td>
+          <td><%= version.user&.name || "—" %></td>
+          <td class="num"><%= button_to "還原成草稿", restore_admin_theme_theme_version_path(@theme, version), class: "button button--plain button--small", form: { data: { turbo: false } } %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @versions.empty? %><%= empty_state "還沒有發佈過", "在編輯器按下發佈，這裡就會留一份。" %><% end %>
+</div>

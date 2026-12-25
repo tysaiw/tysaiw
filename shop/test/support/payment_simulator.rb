@@ -107,6 +107,9 @@ module PaymentSimulator
     end
 
     def ecpay(path, fields)
+      signed = Payloads.ecpay_sign(fields.except("CheckMacValue"))
+      return "0|CheckMacValue Error" unless signed["CheckMacValue"] == fields["CheckMacValue"] && signed["MerchantID"] == fields["MerchantID"]
+
       trade = TRADES[fields["MerchantTradeNo"]]
       if path == "CreditDetail/DoAction"
         return "MerchantID=#{fields["MerchantID"]}&RtnCode=0&RtnMsg=error_Order_NotCaptured" if fields["Action"] == "R" && trade.refunded.zero? && fields["TotalAmount"].to_i == trade.amount
@@ -124,6 +127,10 @@ module PaymentSimulator
       gateway = PaymentSimulator.gateway("newebpay")
       credentials = PaymentProvider.find_by!(code: "newebpay").credentials_for(true)
       if path == "API/QueryTradeInfo"
+        signed = "Amt=#{fields["Amt"]}&MerchantID=#{credentials["merchant_id"]}&MerchantOrderNo=#{fields["MerchantOrderNo"]}"
+        expected = OpenSSL::Digest::SHA256.hexdigest("IV=#{credentials["hash_iv"]}&#{signed}&Key=#{credentials["hash_key"]}").upcase
+        return JSON.generate("Status" => "TRA10054", "Message" => "檢查碼錯誤", "Result" => []) unless expected == fields["CheckValue"]
+
         trade = TRADES[fields["MerchantOrderNo"]]
         return JSON.generate("Status" => "TRA10021", "Message" => "查無此筆交易", "Result" => []) unless trade
 

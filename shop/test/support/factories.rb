@@ -40,6 +40,7 @@ module Factories
   def enable_provider(code, credentials: nil, test_mode: true, methods: nil)
     PaymentProvider.ensure_all!
     provider = PaymentProvider.find_by!(code:)
+    test_mode = false if code == "bank_transfer"
     credentials ||= { "ecpay" => ECPAY, "newebpay" => NEWEBPAY, "line_pay" => LINE_PAY, "bank_transfer" => BANK }.fetch(code)
     provider.assign_credentials(credentials, test_mode:)
     provider.update!(enabled: true, test_mode:, enabled_methods: methods || provider.gateway_class.payment_methods.keys)

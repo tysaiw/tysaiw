@@ -1,0 +1,27 @@
+<%= page_head params[:order].present? ? "訂單 #{params[:order]} 的往來紀錄" : "金流往來紀錄", back: (params[:order].present? ? [ "訂單", admin_order_path(params[:order]) ] : [ "金流", admin_payment_providers_path ]), note: "卡號、帳號、金鑰與個資在寫入時就已遮住，保留 180 天。" %>
+<div class="toolbar">
+  <%= filter_tabs({ "" => "全部" }.merge(Gateways.all.to_h { |gateway| [ gateway.code, gateway.label ] }), param: :provider) %>
+  <%= form_with url: admin_payment_events_path, method: :get do %>
+    <%= hidden_field_tag :provider, params[:provider], id: nil if params[:provider].present? %><%= hidden_field_tag :order, params[:order], id: nil if params[:order].present? %>
+    <%= select_tag :kind, options_for_select(PaymentEvent::KINDS.invert, params[:kind]), include_blank: "所有動作", aria: { label: "動作" } %><button class="button button--plain">篩選</button>
+  <% end %>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">時間</th><th scope="col">金流</th><th scope="col">動作</th><th scope="col">結果</th><th scope="col">訂單</th><th scope="col">簽章</th></tr></thead>
+    <tbody>
+      <% @page.records.each do |event| %>
+        <tr>
+          <td class="nowrap"><%= link_to local_time(event.created_at, "%m/%d %H:%M:%S"), admin_payment_event_path(event) %></td>
+          <td class="nowrap"><%= provider_name(event.provider) %></td>
+          <td class="nowrap"><%= event.kind_label %></td>
+          <td><%= event_outcome event %></td>
+          <td class="nowrap"><% if event.payment %><%= can?(:orders) ? link_to(event.payment.order.number, admin_order_path(event.payment.order)) : event.payment.order.number %><% end %></td>
+          <td><%= event.verified.nil? ? tag.span("—", class: "muted") : (event.verified? ? "正確" : tag.span("不符", class: "danger-text")) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.records.empty? %><%= empty_state "沒有紀錄" %><% end %>
+</div>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

@@ -157,8 +157,8 @@ module DemoSeeds
   # 真的走一次下單流程，讓一件原作處在「保留中」
   def pending_order(catalog)
     bank = PaymentProvider.find_by!(code: "bank_transfer")
-    bank.assign_credentials({ "bank_code" => "000", "bank_name" => "示範銀行", "account_number" => "00000000000000", "account_name" => "一面牆示範商店" }, test_mode: true)
-    bank.update!(enabled: true, test_mode: true, enabled_methods: %w[transfer])
+    bank.assign_credentials({ "bank_code" => "000", "bank_name" => "示範銀行", "account_number" => "00000000000000", "account_name" => "一面牆示範商店" }, test_mode: false)
+    bank.update!(enabled: true, test_mode: false, enabled_methods: %w[transfer])
     ecpay = PaymentProvider.find_by!(code: "ecpay")
     ecpay.assign_credentials(Gateways::Ecpay.public_test_credentials, test_mode: true)
     ecpay.update!(enabled: true, test_mode: true, enabled_methods: ecpay.gateway_class.payment_methods.keys.first(4))

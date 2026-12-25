@@ -95,6 +95,7 @@ module ThemeKit
 
     # 這份版型用到的圖片，一次查出來
     def image_ids = collect_values("image")
+    def record_ids(kind) = collect_values(kind)
 
     private
       def wrap(rows)
