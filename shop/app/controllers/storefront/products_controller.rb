@@ -7,7 +7,7 @@ module Storefront
       # 還沒上架的商品只有後台的人看得到
       unless @product.on_sale?
         raise ActiveRecord::RecordNotFound unless staff? && current_user.can?(:catalog)
-        @unpublished_preview = true
+        @unpublished_preview = "這件商品現在沒有上架"
       end
 
       render_template @product.artwork? ? "artwork" : "product", product: @product

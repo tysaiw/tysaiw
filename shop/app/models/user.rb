@@ -145,7 +145,7 @@ class User < ApplicationRecord
     end
 
     def ensure_another_owner
-      return if !owner? || other_active_owners?
+      return if role_in_database != "owner" || other_active_owners?
 
       errors.add(:base, "至少要保留一位啟用中的擁有者")
       throw :abort

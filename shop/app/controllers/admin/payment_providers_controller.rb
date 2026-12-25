@@ -4,7 +4,7 @@ module Admin
     permission :payments
     require_elevation except: :index
     before_action :load_provider, except: :index
-    rate_limit to: 20, within: 10.minutes, only: %i[check update use_test_account], by: -> { "user-#{current_user&.id}" },
+    rate_limit to: 20, within: 10.minutes, only: %i[update use_test_account], by: -> { "user-#{current_user&.id}" },
       with: -> { redirect_back_or_to admin_payment_providers_path, alert: "測試太多次了，請過幾分鐘再試。金流會封鎖過於頻繁的查詢", status: :see_other }
 
     def index
@@ -30,12 +30,6 @@ module Admin
       else
         render :edit, status: :unprocessable_content
       end
-    end
-
-    def check
-      ok, message = Payments::Check.call(@provider, test_mode: params[:mode] != "live")
-      audit("payment_provider.checked", @provider, "結果" => ok ? "成功" : "失敗")
-      redirect_back_or_to edit_admin_payment_provider_path(@provider), (ok ? { notice: message } : { alert: message }).merge(status: :see_other)
     end
 
     # 填入官方公布的共用測試帳號，並立刻測試、啟用測試模式

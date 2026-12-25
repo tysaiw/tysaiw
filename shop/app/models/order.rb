@@ -17,7 +17,7 @@ class Order < ApplicationRecord
   belongs_to :shipping_method, optional: true
   belongs_to :quote, optional: true
   has_many :order_items, -> { order(:id) }, dependent: :destroy, inverse_of: :order
-  has_many :order_events, -> { order(:created_at, :id) }, dependent: :destroy
+  has_many :order_events, -> { order(:created_at, :id) }, dependent: :delete_all
   has_many :payments, -> { order(:id) }, dependent: :restrict_with_error, inverse_of: :order
   has_many :refunds, -> { order(:id) }, dependent: :restrict_with_error
   has_many :inventory_movements, dependent: :nullify

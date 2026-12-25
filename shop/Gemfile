@@ -23,7 +23,7 @@ gem "rotp", "~> 6.3"
 gem "rqrcode", "~> 3.0"
 
 # 圖片重新編碼（移除 EXIF、限制尺寸）
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.3"
 gem "ruby-vips", "~> 2.2"
 
 gem "csv"

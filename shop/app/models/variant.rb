@@ -5,7 +5,7 @@ class Variant < ApplicationRecord
 
   belongs_to :product, inverse_of: :variants
   belongs_to :media_asset, optional: true
-  has_many :inventory_movements, dependent: :destroy
+  has_many :inventory_movements, dependent: :delete_all
   has_many :cart_items, dependent: :destroy
   has_many :order_items, dependent: :nullify
 

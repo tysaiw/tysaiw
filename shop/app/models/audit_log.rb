@@ -15,7 +15,7 @@ class AuditLog < ApplicationRecord
     "refund.created" => "退款", "refund.resolved" => "確認退款結果",
     "inquiry.updated" => "更新詢價", "quote.created" => "寄出報價", "quote.revoked" => "撤回報價",
     "shipping_method.created" => "新增配送方式", "shipping_method.updated" => "更新配送方式", "shipping_method.deleted" => "刪除配送方式",
-    "payment_provider.updated" => "更新金流設定", "payment_provider.checked" => "測試金流連線", "payment_provider.test_account" => "填入官方測試帳號",
+    "payment_provider.updated" => "更新金流設定", "payment_provider.test_account" => "填入官方測試帳號",
     "theme.created" => "新增版型", "theme.updated" => "更改版型名稱", "theme.activated" => "換上版型", "theme.duplicated" => "複製版型", "theme.deleted" => "刪除版型",
     "theme.published" => "發布版型", "theme.discarded" => "捨棄版型草稿", "theme.restored" => "還原版型版本",
     "menu.updated" => "更新選單", "page.created" => "新增頁面", "page.updated" => "更新頁面", "page.deleted" => "刪除頁面",

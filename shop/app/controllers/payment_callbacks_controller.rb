@@ -92,6 +92,9 @@ class PaymentCallbacksController < ApplicationController
     # 反過來也一樣。少了這個比對，任何人都能偽造通知讓正式訂單變成已付款。
     def verify(parser)
       provider = PaymentProvider.find_by!(code: params[:provider])
+      # LINE Pay 沒有伺服器通知
+      raise ActiveRecord::RecordNotFound unless provider.gateway_class.method_defined?(parser)
+
       fields = request.request_parameters.to_h.transform_values(&:to_s)
       failure = nil
       [ provider.test_mode?, !provider.test_mode? ].each do |test_mode|

@@ -16,11 +16,11 @@ module Orders
       "\uFEFF#{rows}"
     end
 
-    # Excel 會把 = + - @ 開頭的儲存格當成公式執行。顧客填的內容一律擋成純文字
+    # Excel 會把 = + - @ 開頭的儲存格當成公式執行，全形的也算。顧客填的內容一律擋成純文字
     def self.safe(value)
       return value unless value.is_a?(String)
 
-      value.match?(/\A[\s]*[=+\-@\t\r]/) ? "'#{value}" : value
+      value.match?(/\A[[:space:]]*[=+\-@\t\r＝＋－＠]/) ? "'#{value}" : value
     end
 
     private
