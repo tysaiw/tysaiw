@@ -11,11 +11,17 @@ class Variant < ApplicationRecord
 
   attr_readonly :on_hand, :reserved
 
+  # 商品表單填的庫存，以及打開表單當下看到的數量。兩者的差額才是要調整的量，
+  # 這樣編輯期間有人下單也不會被舊數字蓋掉
+  attribute :stock, :integer
+  attribute :stock_seen, :integer
+
   normalizes :sku, with: ->(value) { value.strip.presence }
   normalizes :option1, :option2, :option3, with: ->(value) { value.strip.presence }
 
   validates :price, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 100_000_000 }
   validates :compare_at_price, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 100_000_000 }, allow_nil: true
+  validates :stock, numericality: { only_integer: true, in: 0..1_000_000 }, allow_nil: true
   validates :low_stock_threshold, numericality: { only_integer: true, in: 0..10_000 }
   validates :sku, uniqueness: { message: "已經被其他規格使用" }, length: { maximum: 60 }, allow_nil: true
   validates :option1, :option2, :option3, length: { maximum: 60 }

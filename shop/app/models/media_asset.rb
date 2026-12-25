@@ -76,4 +76,17 @@ class MediaAsset < ApplicationRecord
   end
 
   def aspect = width.fdiv(height)
+
+  # 還有哪些地方用到這張圖，刪除前給人看
+  def used_in
+    path = "%/media/#{public_id}/%"
+    document = "%\"#{public_id}\"%"
+    {
+      "商品" => ProductImage.where(media_asset_id: id).or(ProductImage.where(product_id: Variant.where(media_asset_id: id).select(:product_id))).exists? || Product.where("description LIKE ?", path).exists?,
+      "系列" => Collection.where(media_asset_id: id).or(Collection.where("description LIKE ?", path)).exists?,
+      "頁面" => Page.where("body LIKE ?", path).exists?,
+      "版型" => Theme.where("draft::text LIKE :document OR published::text LIKE :document OR draft::text LIKE :path OR published::text LIKE :path", document:, path:).exists?,
+      "商店設定" => StoreSetting.where(social_image_id: id).exists?
+    }.select { |_, used| used }.keys
+  end
 end

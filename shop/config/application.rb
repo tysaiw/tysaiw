@@ -20,6 +20,7 @@ module Shop
     config.time_zone = "Asia/Taipei"
     config.i18n.default_locale = :"zh-TW"
     config.i18n.available_locales = [ :"zh-TW", :en ]
+    config.active_model.i18n_customize_full_message = true
 
     # 內建的 Active Storage 網址會讓人直接抓到原始大圖。
     # 關掉預設路由，圖片一律經過 MediaController，只給固定尺寸的縮圖。
@@ -27,6 +28,9 @@ module Shop
     config.active_storage.variant_processor = :vips
 
     config.generators.system_tests = nil
+
+    # 出錯的欄位由各自的表單標示，不要讓 Rails 另外包一層 div
+    config.action_view.field_error_proc = ->(html, _instance) { html }
 
     # 正式環境的後台帳號一律要開兩步驟驗證
     config.x.require_two_factor = Rails.env.production?

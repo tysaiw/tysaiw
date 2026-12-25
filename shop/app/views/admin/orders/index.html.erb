@@ -1,0 +1,39 @@
+<%= page_head "訂單" do %>
+  <details class="menu">
+    <summary class="button button--plain">匯出 CSV</summary>
+    <%= form_with url: export_admin_orders_path(format: :csv), method: :get, class: "menu__panel stack", data: { turbo: false } do %>
+      <%= hidden_field_tag :status, params[:status], id: nil if params[:status].present? %>
+      <div class="field"><%= label_tag :from, "從" %><%= date_field_tag :from, 30.days.ago.to_date %></div>
+      <div class="field"><%= label_tag :to, "到" %><%= date_field_tag :to, Time.zone.today %></div>
+      <p class="field__hint">匯出目前分類「<%= Admin::OrdersController::FILTERS.fetch(params[:status].to_s, "全部") %>」的訂單，最多 <%= number_with_delimiter Orders::Export::LIMIT %> 筆。檔案裡有顧客個資，請妥善保管。</p>
+      <button class="button">下載</button>
+    <% end %>
+  </details>
+<% end %>
+<div class="toolbar">
+  <%= filter_tabs Admin::OrdersController::FILTERS, counts: @counts %>
+  <%= form_with url: admin_orders_path, method: :get do %>
+    <%= search_field_tag :q, params[:q], placeholder: "訂單編號、Email 或電話", aria: { label: "搜尋訂單" } %><button class="button button--plain">搜尋</button>
+  <% end %>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">訂單</th><th scope="col">顧客</th><th scope="col" class="hide-s">內容</th><th scope="col">狀態</th><th scope="col" class="hide-s">付款</th><th scope="col" class="num">金額</th></tr></thead>
+    <tbody>
+      <% @page.records.each do |order| %>
+        <tr>
+          <td class="nowrap"><%= link_to order.number, admin_order_path(order), class: "strong" %><br><small class="muted"><%= local_time(order.created_at, "%m/%d %H:%M") %></small></td>
+          <td><%= order.customer_name %></td>
+          <td class="hide-s"><%= order_summary(order) %></td>
+          <td><%= state_tag order.state_label, order.state %><% if order.attention_reason %><br><small class="danger-text">要注意</small><% end %><% if order.test? %><br><small class="muted">測試</small><% end %></td>
+          <td class="hide-s"><%= (order.settled_payment || order.open_payment)&.method_label || "—" %></td>
+          <td class="num"><%= money(order.total) %><% if order.refunded_total.positive? %><br><small class="muted">已退 <%= money(order.refunded_total) %></small><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.records.empty? %>
+    <%= empty_state(params[:q].present? ? "找不到符合的訂單" : "這裡沒有訂單", (params[:q].present? ? "顧客資料是加密存放的，Email 與電話要輸入完整才找得到。" : nil)) %>
+  <% end %>
+</div>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

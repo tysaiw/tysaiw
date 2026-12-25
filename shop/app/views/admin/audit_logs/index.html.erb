@@ -1,0 +1,27 @@
+<%= page_head "操作紀錄", note: "誰在什麼時候做了什麼。只會新增，不能修改或刪除，保留兩年。" %>
+<div class="toolbar">
+  <%= filter_tabs Admin::AuditLogsController::TOPICS, param: :topic %>
+  <%= form_with url: admin_audit_logs_path, method: :get do %>
+    <%= hidden_field_tag :topic, params[:topic], id: nil if params[:topic].present? %>
+    <%= select_tag :user_id, options_for_select(@people, params[:user_id]), include_blank: "所有人", aria: { label: "使用者" } %><button class="button button--plain">篩選</button>
+  <% end %>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">時間</th><th scope="col">誰</th><th scope="col">動作</th><th scope="col">對象</th><th scope="col" class="hide-s">細節</th><th scope="col" class="hide-s">IP</th></tr></thead>
+    <tbody>
+      <% @page.records.each do |log| %>
+        <tr>
+          <td class="nowrap"><%= local_time(log.created_at, "%Y/%m/%d %H:%M:%S") %></td>
+          <td class="nowrap"><%= log.actor_name %></td>
+          <td class="nowrap"><%= audit_action_label(log.action) %></td>
+          <td><%= log.subject_label %></td>
+          <td class="hide-s"><%= log.details.compact_blank.map { |key, value| "#{key}：#{value}" }.join("，") %></td>
+          <td class="hide-s mono"><%= log.ip_address %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.records.empty? %><%= empty_state "還沒有紀錄" %><% end %>
+</div>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

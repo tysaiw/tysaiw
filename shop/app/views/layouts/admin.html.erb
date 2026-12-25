@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <%= render "admin/shared/head" %>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要內容</a>
+    <div class="topbar">
+      <strong><%= store.name %></strong>
+      <button type="button" class="button button--plain button--small" data-nav-toggle aria-expanded="false" aria-controls="side">選單</button>
+    </div>
+    <div class="shell">
+      <%= render "admin/shared/nav" %>
+      <main class="main" id="main">
+        <%= render "admin/shared/flash" %>
+        <%= yield %>
+      </main>
+    </div>
+    <%= render "admin/shared/dialogs" %>
+  </body>
+</html>

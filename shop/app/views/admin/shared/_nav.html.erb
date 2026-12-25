@@ -1,0 +1,44 @@
+<% counts = admin_counts %>
+<div class="side" id="side">
+  <div class="side__store">
+    <strong><%= store.name %></strong>
+    <%= link_to(store.open? ? "看商店" : "看商店（關閉中）", root_path, target: "_blank", rel: "noopener") %>
+  </div>
+  <nav class="nav" aria-label="後台">
+    <div>
+      <%= nav_link "總覽", admin_root_path %>
+      <%= nav_link "訂單", admin_orders_path, permission: :orders, count: counts[:orders] %>
+      <%= nav_link "詢價", admin_inquiries_path, permission: :orders, count: counts[:inquiries] %>
+      <%= nav_link "數據", admin_analytics_path, permission: :analytics %>
+    </div>
+    <div>
+      <p class="nav__title">商品</p>
+      <%= nav_link "商品", admin_products_path, permission: :catalog %>
+      <%= nav_link "系列", admin_collections_path, permission: :catalog %>
+      <%= nav_link "庫存", admin_inventory_index_path, permission: :inventory, count: counts[:low_stock] %>
+    </div>
+    <div>
+      <p class="nav__title">賣場外觀</p>
+      <%= nav_link "版型", admin_themes_path, permission: :design %>
+      <%= nav_link "選單", admin_menus_path, permission: :content %>
+      <%= nav_link "頁面", admin_pages_path, permission: :content %>
+      <%= nav_link "圖片", admin_media_assets_path, permission: :content %>
+    </div>
+    <% if can?(:settings) || can?(:payments) || can?(:users) %>
+      <div>
+        <p class="nav__title">設定</p>
+        <%= nav_link "金流", admin_payment_providers_path, permission: :payments, also: [ admin_payment_events_path ] %>
+        <%= nav_link "配送", admin_shipping_methods_path, permission: :settings %>
+        <%= nav_link "Google 與 Meta", admin_integrations_path, permission: :settings %>
+        <%= nav_link "商店", admin_settings_path, permission: :settings %>
+        <%= nav_link "使用者", admin_users_path, permission: :users %>
+        <%= nav_link "操作紀錄", admin_audit_logs_path, permission: :audit %>
+      </div>
+    <% end %>
+  </nav>
+  <div class="side__user">
+    <%= link_to current_user.name, admin_profile_path %>
+    <span class="muted"><%= current_user.role_label %></span>
+    <%= button_to "登出", admin_session_path, method: :delete, class: "link-button" %>
+  </div>
+</div>

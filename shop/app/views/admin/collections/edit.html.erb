@@ -1,0 +1,5 @@
+<%= page_head @collection.title_in_database, back: [ "系列", admin_collections_path ] do %>
+  <% if @collection.published? %><%= link_to "在商店看", collection_path(@collection), target: "_blank", rel: "noopener", class: "button button--plain" %><% end %>
+<% end %>
+<%= render "form", collection: @collection, url: admin_collection_path(@collection) %>
+<p class="actions"><%= button_to "刪除系列", admin_collection_path(@collection), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "刪除「#{@collection.title_in_database}」？裡面的商品會留著。" } } %></p>

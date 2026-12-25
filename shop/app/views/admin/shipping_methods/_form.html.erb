@@ -1,0 +1,17 @@
+<%# locals: (method:, url:) %>
+<%= form_with model: method, url:, class: "narrow" do |form| %>
+  <%= form.errors_summary %>
+  <section class="card">
+    <%= form.input :name, required: true, maxlength: 40, placeholder: "宅配" %>
+    <%= form.input :description, "說明（選填）", maxlength: 200, placeholder: "付款後三個工作天內寄出" %>
+    <div class="row row--2">
+      <%= form.input :fee, as: :number, unit: "元", min: 0, required: true %>
+      <%= form.input :free_over, "免運門檻（選填）", as: :number, unit: "元", min: 1, hint: "商品小計滿這個金額就免運" %>
+    </div>
+    <%= form.check :requires_address, "要填地址", hint: "自取不用填地址，把這個取消。" %>
+    <%= form.check :handles_art, "可以送作品", hint: "設成「作品專人配送」的商品，只能用有勾這個的方式。" %>
+    <%= form.check :active, "使用中" %>
+    <% unless method.new_record? %><%= form.input :position, "順序", as: :number, min: 0, max: 999, hint: "數字小的排前面。" %><% end %>
+  </section>
+  <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_shipping_methods_path %></div>
+<% end %>

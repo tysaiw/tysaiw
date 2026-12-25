@@ -1,0 +1,20 @@
+<%# locals: (page:, url:) %>
+<%= form_with model: page, url:, data: { controller: "dirty", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+  <%= form.errors_summary %>
+  <div class="columns">
+    <section class="card">
+      <%= form.input :title, required: true, maxlength: 80 %>
+      <%= form.rich :body, "內文" %>
+    </section>
+    <div class="stack">
+      <section class="card"><%= form.check :published, "公開" %></section>
+      <section class="card">
+        <h2>搜尋引擎</h2>
+        <%= form.input :slug, maxlength: 80, hint: "留空會用標題產生。" %>
+        <%= form.input :seo_title, "搜尋標題（選填）", maxlength: 120 %>
+        <%= form.input :seo_description, "搜尋說明（選填）", as: :area, rows: 3, maxlength: 300 %>
+      </section>
+    </div>
+  </div>
+  <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_pages_path %></div>
+<% end %>

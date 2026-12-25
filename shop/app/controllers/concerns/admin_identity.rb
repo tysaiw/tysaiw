@@ -4,7 +4,7 @@ module AdminIdentity
 
   COOKIE = Rails.env.production? ? "__Host-shop_admin" : "shop_admin"
 
-  included { helper_method :current_user, :staff? }
+  included { helper_method :current_user, :staff?, :two_factor_pending? }
 
   private
     def admin_session

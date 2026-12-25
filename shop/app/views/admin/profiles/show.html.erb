@@ -1,0 +1,36 @@
+<%= page_head "我的帳號" %>
+<div class="columns">
+  <%= form_with model: current_user, url: admin_profile_path, method: :patch, scope: :user, class: "card" do |form| %>
+    <%= form.errors_summary %>
+    <%= form.input :name, required: true, maxlength: 60, autocomplete: "name" %>
+    <%= form.input :email_address, as: :email, required: true, maxlength: 254, autocomplete: "username" %>
+    <div class="row row--2">
+      <%= form.input :password, "新密碼", as: :password, autocomplete: "new-password", minlength: 12, hint: "至少 12 個字。不改就留空" %>
+      <%= form.input :password_confirmation, "再輸入一次新密碼", as: :password, autocomplete: "new-password" %>
+    </div>
+    <%= form.input :password_challenge, "目前的密碼", as: :password, autocomplete: "current-password", hint: "改 Email 或密碼時才需要" %>
+    <%= form.save %>
+  <% end %>
+  <div class="stack">
+    <div class="card">
+      <h2>兩步驟驗證</h2>
+      <p><%= current_user.two_factor? ? status("已開啟", "ok") : status("還沒開啟", "todo") %></p>
+      <p><%= link_to(current_user.two_factor? ? "管理" : "現在設定", admin_two_factor_path, class: "button button--plain") %></p>
+    </div>
+    <div class="card">
+      <h2>登入中的裝置</h2>
+      <ul class="split-list">
+        <% @sessions.each do |record| %>
+          <li>
+            <div>
+              <%= device_name(record.user_agent) %>
+              <small class="muted"><%= record.ip_address %>，<%= local_time(record.last_seen_at) %></small>
+            </div>
+            <% if record.id == @admin_session&.id || record.id == Current.admin_session&.id %><span class="muted">這台</span>
+            <% else %><%= button_to "登出", admin_admin_session_path(record), method: :delete, class: "link-button" %><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</div>

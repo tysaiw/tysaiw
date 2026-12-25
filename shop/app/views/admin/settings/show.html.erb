@@ -1,0 +1,53 @@
+<%= page_head "商店設定" %>
+<%= form_with model: @setting, url: admin_settings_path, method: :patch, scope: :store_setting, data: { controller: "dirty", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+  <%= form.errors_summary %>
+  <div class="columns">
+    <div class="stack">
+      <section class="card">
+        <h2>商店</h2>
+        <%= form.input :name, required: true, maxlength: 60 %>
+        <%= form.input :tagline, "一句話介紹（選填）", maxlength: 120, hint: "顯示在搜尋結果的首頁標題後面。" %>
+        <%= form.input :seo_description, "搜尋說明（選填）", as: :area, rows: 2, maxlength: 300 %>
+        <%= form.image :social_image_id, "分享圖", asset: @setting.social_image, hint: "首頁網址貼到 LINE、Facebook 時顯示的圖，建議 1200 × 630。" %>
+      </section>
+      <section class="card">
+        <h2>聯絡資料</h2>
+        <p class="section-note">會顯示在頁尾與訂單頁。金流公司審核時，會看網站上有沒有電話、地址與信箱。</p>
+        <div class="row row--2">
+          <%= form.input :contact_email, as: :email, maxlength: 254, hint: "新訂單與詢價通知也寄到這裡。" %>
+          <%= form.input :contact_phone, as: :tel, maxlength: 30 %>
+        </div>
+        <%= form.input :contact_address, maxlength: 300 %>
+        <div class="row row--2">
+          <%= form.input :company_name, "公司或商號名稱（選填）", maxlength: 120 %>
+          <%= form.input :company_tax_id, "統一編號（選填）", maxlength: 8, inputmode: "numeric" %>
+        </div>
+      </section>
+      <section class="card">
+        <h2>未付款訂單保留多久</h2>
+        <p class="section-note">下單後先把庫存留給顧客，時間到還沒付款就自動取消並放回架上。</p>
+        <div class="row row--3">
+          <%= form.input :instant_hold_minutes, "刷卡、LINE Pay", as: :number, unit: "分鐘", min: 10, max: 180 %>
+          <%= form.input :offline_hold_days, "ATM、超商、匯款", as: :number, unit: "天", min: 1, max: 7 %>
+          <%= form.input :original_offline_hold_days, "訂單裡有原作時", as: :number, unit: "天", min: 1, max: 7 %>
+        </div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <h2>營業狀態</h2>
+        <%= form.check :open, "開放參觀與購買", hint: "取消後，訪客只會看到下面的說明。你登入後台時仍看得到完整網站。" %>
+        <%= form.input :closed_message, as: :area, rows: 2, maxlength: 300 %>
+      </section>
+      <section class="card">
+        <h2>寄信</h2>
+        <% if Rails.env.production? && ActionMailer::Base.perform_deliveries == false %>
+          <p><%= status "還沒設定", "bad" %></p>
+          <p class="section-note">現在不會寄出任何信件。請在主機的環境變數填 SMTP_ADDRESS、SMTP_USERNAME、SMTP_PASSWORD 與 MAIL_FROM，再重新啟動。</p>
+        <% elsif Rails.env.production? %><p><%= status "已設定", "ok" %></p>
+        <% else %><p class="section-note">開發環境不會真的寄信。</p><% end %>
+      </section>
+    </div>
+  </div>
+  <div class="form-foot"><%= form.save %></div>
+<% end %>

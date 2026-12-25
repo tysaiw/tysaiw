@@ -1,0 +1,9 @@
+<%= page_head @product.title_in_database, back: [ "商品", admin_products_path ] do %>
+  <%= product_status @product %>
+  <%= link_to(@product.on_sale? ? "在商店看" : "預覽", product_path(@product), target: "_blank", rel: "noopener", class: "button button--plain") %>
+  <%= button_to "複製", duplicate_admin_product_path(@product), class: "button button--plain" %>
+<% end %>
+<%= render "form", product: @product, url: admin_product_path(@product) %>
+<% unless @product.status_in_database == "active" %>
+  <p class="actions"><%= button_to "刪除商品", admin_product_path(@product), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "刪除後無法復原，過去的訂單仍會保留商品名稱與金額。確定刪除「#{@product.title_in_database}」？" } } %></p>
+<% end %>

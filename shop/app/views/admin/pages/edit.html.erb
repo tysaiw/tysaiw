@@ -1,0 +1,3 @@
+<%= page_head @page.title_in_database, back: [ "頁面", admin_pages_path ] do %><% if @page.published? %><%= link_to "在商店看", page_path(@page), target: "_blank", rel: "noopener", class: "button button--plain" %><% end %><% end %>
+<%= render "form", page: @page, url: admin_page_path(@page) %>
+<p class="actions"><%= button_to "刪除頁面", admin_page_path(@page), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "刪除「#{@page.title_in_database}」？刪除後無法復原。" } } %></p>

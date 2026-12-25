@@ -1,0 +1,33 @@
+<%= page_head "庫存", note: "「現有」是手上實際的數量，「保留」是下了單還沒付款的。付款後自動扣掉，逾期沒付款會自動放回。" %>
+<div class="toolbar">
+  <%= filter_tabs Admin::InventoryController::FILTERS, counts: { "low" => admin_counts[:low_stock].to_i } %>
+  <%= form_with url: admin_inventory_index_path, method: :get do %>
+    <%= hidden_field_tag :status, params[:status], id: nil if params[:status].present? %>
+    <%= search_field_tag :q, params[:q], placeholder: "名稱或貨號", aria: { label: "搜尋庫存" } %><button class="button button--plain">搜尋</button>
+  <% end %>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">商品</th><th scope="col" class="hide-s">貨號</th><th scope="col" class="num">保留</th><th scope="col" class="num">可賣</th><th scope="col">現有</th><th></th></tr></thead>
+    <tbody>
+      <% @page.records.each do |variant| %>
+        <tr>
+          <td><div class="cell-title"><%= thumb variant.image %><span><%= link_to variant.product.title, admin_inventory_path(variant) %><small><%= variant.title.presence || variant.product.kind_label %></small></span></div></td>
+          <td class="hide-s mono"><%= variant.sku %></td>
+          <td class="num"><%= variant.reserved %></td>
+          <td class="num"><%= variant.available.zero? ? tag.span("0", class: "danger-text strong") : (variant.low_stock? && !variant.product.original_work? ? tag.span(variant.available, class: "danger-text") : variant.available) %></td>
+          <td>
+            <%= form_with url: adjust_admin_inventory_path(variant), class: "inline-count", data: { controller: "count" } do %>
+              <%= hidden_field_tag :mode, "inline", id: nil %><%= hidden_field_tag :seen, variant.on_hand, id: nil %>
+              <%= number_field_tag :quantity, variant.on_hand, id: nil, min: 0, max: (1 if variant.product.original_work?), aria: { label: "#{variant.full_title} 現有數量" }, data: { count_target: "input", action: "count#changed" } %>
+              <button class="button button--small" data-count-target="save">存</button>
+            <% end %>
+          </td>
+          <td class="num"><%= link_to "進貨、紀錄", admin_inventory_path(variant) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.records.empty? %><%= empty_state(params[:q].present? || params[:status].present? ? "沒有符合的規格" : "還沒有追蹤庫存的商品") %><% end %>
+</div>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

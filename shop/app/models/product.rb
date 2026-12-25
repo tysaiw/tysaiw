@@ -49,6 +49,9 @@ class Product < ApplicationRecord
   scope :newest, -> { order(Arel.sql("COALESCE(products.publish_at, products.created_at) DESC"), id: :desc) }
   scope :with_card_data, -> { includes(:variants, product_images: { media_asset: { file_attachment: :blob } }, original: { product_images: :media_asset }) }
   scope :artworks, -> { where(kind: %w[original print]) }
+  scope :scheduled, ->(now = Time.current) { where(status: "active").where("products.publish_at > ?", now) }
+  scope :ended, ->(now = Time.current) { where(status: "active").where("products.unpublish_at <= ?", now) }
+  scope :kept, -> { where.not(status: "archived") }
   scope :search, ->(term) {
     pattern = "%#{sanitize_sql_like(term.to_s.strip)}%"
     where("products.title ILIKE :q OR products.artist_name ILIKE :q OR products.slug ILIKE :q OR EXISTS (SELECT 1 FROM variants WHERE variants.product_id = products.id AND variants.sku ILIKE :q)", q: pattern)
@@ -81,6 +84,11 @@ class Product < ApplicationRecord
     return :held if variant.available.zero?
 
     :available
+  end
+
+  # 馬上上架：清掉還沒到的上架時間與已經過去的下架時間
+  def put_on_sale!(now = Time.current)
+    update!(status: "active", publish_at: (publish_at if publish_at && publish_at <= now) || now, unpublish_at: (unpublish_at if unpublish_at&.>(now)))
   end
 
   def available? = variants.any?(&:in_stock?)
@@ -133,7 +141,7 @@ class Product < ApplicationRecord
     def original_is_single
       kept = variants.reject(&:marked_for_destruction?)
       errors.add(:base, "原作只能有一個規格") if kept.size > 1
-      errors.add(:base, "原作庫存只能是 0 或 1") if kept.any? { |variant| variant.on_hand > 1 }
+      errors.add(:base, "原作庫存只能是 0 或 1") if kept.any? { |variant| (variant.stock || variant.on_hand) > 1 }
       errors.add(:base, "原作必須追蹤庫存") if kept.any? { |variant| !variant.track_inventory? }
     end
 

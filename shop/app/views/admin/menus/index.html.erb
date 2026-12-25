@@ -1,0 +1,11 @@
+<%= page_head "選單" %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">選單</th><th scope="col">項目</th></tr></thead>
+    <tbody>
+      <% @menus.each do |menu| %>
+        <tr><td><%= link_to menu.title, edit_admin_menu_path(menu) %></td><td><%= menu.tree.map(&:label).join("、").presence || tag.span("空的", class: "muted") %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

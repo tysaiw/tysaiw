@@ -1,0 +1,19 @@
+<%= page_head "詢價" %>
+<div class="toolbar"><%= filter_tabs({ "" => "全部" }.merge(Inquiry::STATUSES), counts: @counts) %></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">作品</th><th scope="col">顧客</th><th scope="col">狀態</th><th scope="col">時間</th></tr></thead>
+    <tbody>
+      <% @page.records.each do |inquiry| %>
+        <tr>
+          <td><div class="cell-title"><%= thumb inquiry.product&.cover %><span><%= link_to inquiry.product_title, admin_inquiry_path(inquiry) %><small><%= truncate(inquiry.message, length: 40) %></small></span></div></td>
+          <td><%= inquiry.name %></td>
+          <td><%= state_tag inquiry.status_label, inquiry.status %></td>
+          <td class="nowrap"><%= local_time(inquiry.created_at, "%m/%d %H:%M") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.records.empty? %><%= empty_state "還沒有詢價", "商品勾選「不標價，請顧客詢問」之後，前台就會出現詢問表單。" %><% end %>
+</div>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

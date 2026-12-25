@@ -29,7 +29,7 @@ class CheckoutForm
 
   validates :customer_name, presence: true, length: { maximum: 40 }
   validates :email, presence: true, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
-  validates :phone, presence: true, format: { with: /\A0\d{8,9}\z/, message: "請填 09 開頭的手機，或含區碼的市話", allow_blank: true }
+  validates :phone, presence: true, format: { with: /\A0\d{8,9}\z/, message: "格式不對，請填 09 開頭的手機，或含區碼的市話", allow_blank: true }
   validates :customer_note, length: { maximum: 500 }
   validates :invoice_type, inclusion: { in: Order::INVOICE_TYPES.keys }
   validates :agreed, acceptance: { accept: true, message: "請先同意購物條款" }

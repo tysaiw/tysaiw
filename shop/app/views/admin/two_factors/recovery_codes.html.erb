@@ -1,0 +1,6 @@
+<h1><%= admin_title "把備援碼存起來" %></h1>
+<div class="stack">
+  <p>手機遺失或換手機時，一組備援碼可以登入一次。這些碼只會顯示這一次，請存進密碼管理器或印出來收好。</p>
+  <ul class="codes"><% @codes.each do |code| %><li><%= code %></li><% end %></ul>
+  <p><%= link_to "我存好了，繼續", admin_root_path, class: "button" %></p>
+</div>

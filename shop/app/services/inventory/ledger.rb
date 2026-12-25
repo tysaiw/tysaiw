@@ -91,6 +91,19 @@ module Inventory
       end
     end
 
+    # 依差額調整。編輯商品時用這個，期間若有人下單，不會把賣掉的又加回來
+    def adjust!(variant, delta, user: nil, note: "")
+      return variant if delta.zero?
+
+      with_locked_variant(variant) do |locked|
+        if locked.on_hand + delta < locked.reserved
+          raise InsufficientStock.new([ { title: locked.full_title, requested: -delta, available: locked.available } ]),
+            "#{locked.full_title} 有 #{locked.reserved} 件被未付款訂單保留，庫存不能低於這個數量"
+        end
+        move!(locked, kind: delta.positive? ? "receive" : "adjust", on_hand: delta, user:, note:)
+      end
+    end
+
     def with_locked_variant(variant)
       result = Variant.transaction { yield Variant.lock(ROW_LOCK).find(variant.id) }
       variant.reload

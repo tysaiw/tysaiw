@@ -1,0 +1,8 @@
+<header class="page-head">
+  <div>
+    <% if back %><%= link_to "← #{back.first}", back.last, class: "page-head__back" %><% end %>
+    <h1><%= title %></h1>
+    <% if note %><p class="page-head__note"><%= note %></p><% end %>
+  </div>
+  <% if actions.present? %><div class="page-head__actions"><%= actions %></div><% end %>
+</header>

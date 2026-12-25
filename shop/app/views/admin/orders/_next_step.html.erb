@@ -1,0 +1,41 @@
+<%# locals: (order:) %>
+<section class="card">
+  <% case order.state %>
+  <% when :awaiting_payment %>
+    <h2>等待付款</h2>
+    <p><% if order.reserved_until %>商品保留到 <%= local_time(order.reserved_until) %>，逾期會自動取消並放回庫存。<% end %></p>
+    <details>
+      <summary>已經收到匯款或現金</summary>
+      <%= form_with url: mark_paid_admin_order_path(order), class: "stack", data: { turbo_confirm: "登記後會扣庫存並寄信通知顧客。確定款項已經入帳？" } do %>
+        <div class="field"><%= label_tag :amount, "實收金額" %><span class="with-unit"><%= number_field_tag :amount, order.total, min: 1, required: true %><span class="with-unit__unit">元</span></span></div>
+        <div class="field"><%= label_tag :note, "備註（選填）" %><%= text_field_tag :note, nil, maxlength: 200, placeholder: "例如匯款帳號末五碼" %></div>
+        <div><button class="button">登記收款</button></div>
+      <% end %>
+    </details>
+    <div class="actions"><%= button_to "取消訂單", cancel_admin_order_path(order), class: "button button--danger button--small", form: { data: { turbo_confirm: "取消後庫存會放回架上，顧客不能再付款。確定取消？" } } %></div>
+  <% when :to_ship %>
+    <h2>出貨</h2>
+    <%= render "admin/orders/ship_form", order:, button: "標記已出貨", notify: true %>
+  <% when :shipped %>
+    <h2>已出貨</h2>
+    <p><%= local_time(order.shipped_at) %><br><%= [ order.tracking_carrier, order.tracking_number ].compact_blank.join(" ") %></p>
+    <div class="actions"><%= button_to "標記已送達", deliver_admin_order_path(order), class: "button" %></div>
+    <details><summary>更正物流資料</summary><%= render "admin/orders/ship_form", order:, button: "更新", notify: false %></details>
+  <% when :completed %>
+    <h2>已完成</h2>
+    <p><%= local_time(order.delivered_at) %> 送達<br><%= [ order.tracking_carrier, order.tracking_number ].compact_blank.join(" ") %></p>
+  <% when :refunded %>
+    <h2>已全額退款</h2><p class="muted">不用再處理。</p>
+  <% else %>
+    <h2>已取消</h2>
+    <p><%= Order::CANCEL_REASONS[order.cancel_reason] %>，<%= local_time(order.cancelled_at) %></p>
+    <details>
+      <summary>取消之後才收到款項</summary>
+      <%= form_with url: mark_paid_admin_order_path(order), class: "stack", data: { turbo_confirm: "登記後訂單會恢復，並重新扣庫存。確定款項已經入帳？" } do %>
+        <div class="field"><%= label_tag :amount, "實收金額" %><span class="with-unit"><%= number_field_tag :amount, order.total, min: 1, required: true %><span class="with-unit__unit">元</span></span></div>
+        <div class="field"><%= label_tag :note, "備註（選填）" %><%= text_field_tag :note, nil, maxlength: 200 %></div>
+        <div><button class="button">恢復訂單並登記收款</button></div>
+      <% end %>
+    </details>
+  <% end %>
+</section>

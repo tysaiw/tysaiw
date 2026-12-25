@@ -1,0 +1,31 @@
+<%# locals: (collection:, url:) %>
+<%= form_with model: collection, url:, data: { controller: "dirty", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+  <%= form.errors_summary %>
+  <div class="columns">
+    <div class="stack">
+      <section class="card">
+        <%= form.input :title, required: true, maxlength: 80 %>
+        <%= form.rich :description, "說明（選填）" %>
+      </section>
+      <section class="card" data-controller="product-list" data-product-list-name-value="collection[product_ids][]">
+        <div class="card__head"><h2>商品</h2><button type="button" class="button button--plain button--small" data-action="product-list#pick">加入商品</button></div>
+        <%= json_data (@picked || collection.products.with_card_data).map { |product| product_record(product) }, data: { product_list_target: "data" } %>
+        <ul class="sort-list" data-product-list-target="list"></ul>
+        <p class="section-note">這裡的順序就是前台「預設」排序。</p>
+      </section>
+      <section class="card">
+        <h2>搜尋引擎</h2>
+        <%= form.input :slug, maxlength: 80, hint: "留空會用名稱產生。" %>
+        <%= form.input :seo_title, "搜尋標題（選填）", maxlength: 120 %>
+        <%= form.input :seo_description, "搜尋說明（選填）", as: :area, maxlength: 300, rows: 2 %>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <%= form.check :published, "公開", hint: "取消勾選後，前台看不到這個系列。" %>
+        <%= form.image :media_asset_id, "代表圖", asset: collection.media_asset, hint: "沒選就用第一件商品的圖。" %>
+      </section>
+    </div>
+  </div>
+  <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_collections_path %></div>
+<% end %>

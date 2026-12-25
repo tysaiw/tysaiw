@@ -1,0 +1,51 @@
+<%= page_head @variant.full_title, back: [ "庫存", admin_inventory_index_path ] do %><%= link_to "編輯商品", edit_admin_product_path(@variant.product), class: "button button--plain" %><% end %>
+<div class="columns">
+  <section class="stack">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">時間</th><th scope="col">動作</th><th scope="col" class="num">現有</th><th scope="col" class="num">保留</th><th scope="col">備註</th></tr></thead>
+        <tbody>
+          <% @page.records.each do |movement| %>
+            <tr>
+              <td class="nowrap"><%= local_time(movement.created_at) %></td>
+              <td><%= movement.kind_label %></td>
+              <td class="num"><%= signed(movement.on_hand_delta) %> <span class="muted">→ <%= movement.on_hand_after %></span></td>
+              <td class="num"><%= signed(movement.reserved_delta) %> <span class="muted">→ <%= movement.reserved_after %></span></td>
+              <td><% if movement.order && can?(:orders) %><%= link_to "訂單 #{movement.order.number}", admin_order_path(movement.order) %><% elsif movement.order %>訂單 <%= movement.order.number %><% end %> <%= movement.note %><% if movement.user %><small class="muted">　<%= movement.user.name %></small><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @page.records.empty? %><%= empty_state "還沒有異動" %><% end %>
+    </div>
+    <%= pagination_links @page %>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <dl class="facts">
+        <div><dt>現有</dt><dd class="strong"><%= @variant.on_hand %></dd></div>
+        <div><dt>未付款保留</dt><dd><%= @variant.reserved %></dd></div>
+        <div><dt>可以賣</dt><dd><%= @variant.available %></dd></div>
+        <% if @variant.sku %><div><dt>貨號</dt><dd class="mono"><%= @variant.sku %></dd></div><% end %>
+      </dl>
+    </section>
+    <% if @variant.track_inventory? %>
+      <section class="card">
+        <h2>調整數量</h2>
+        <%= form_with url: adjust_admin_inventory_path(@variant), class: "stack" do %>
+          <fieldset class="choices">
+            <legend class="sr-only">做什麼</legend>
+            <label class="check"><%= radio_button_tag :mode, "receive", true, id: nil %><span>進貨<small>加上這個數量</small></span></label>
+            <label class="check"><%= radio_button_tag :mode, "remove", false, id: nil %><span>報廢或遺失<small>減掉這個數量</small></span></label>
+            <label class="check"><%= radio_button_tag :mode, "count", false, id: nil %><span>盤點<small>直接改成這個數量</small></span></label>
+          </fieldset>
+          <div class="field"><%= label_tag :quantity, "數量" %><%= number_field_tag :quantity, nil, min: 0, required: true %></div>
+          <div class="field"><%= label_tag :note, "備註（選填）" %><%= text_field_tag :note, nil, maxlength: 200 %></div>
+          <div><button class="button">更新庫存</button></div>
+        <% end %>
+      </section>
+    <% else %>
+      <p class="section-note">這個規格沒有追蹤庫存。要開始追蹤，請到商品頁勾選「追蹤庫存」。</p>
+    <% end %>
+  </div>
+</div>

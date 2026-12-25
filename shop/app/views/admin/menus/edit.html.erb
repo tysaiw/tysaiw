@@ -1,0 +1,11 @@
+<%= page_head @menu.title, back: [ "選單", admin_menus_path ], note: "拖曳可以排序，按 → 可以放進上一個項目底下，最多兩層。" %>
+<%= form_with model: @menu, url: admin_menu_path(@menu), data: { controller: "menu-editor dirty", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+  <section class="card">
+    <%= json_data @menu.items, data: { menu_editor_target: "data" } %>
+    <%= hidden_field_tag "menu[items]", "[]", id: nil, data: { menu_editor_target: "output" } %>
+    <ul class="sort-list" data-menu-editor-target="list"></ul>
+    <p><button type="button" class="button button--plain" data-action="menu-editor#add">加一個項目</button></p>
+    <datalist id="link-options"><% link_suggestions.each do |label, path| %><option value="<%= path %>"><%= label %></option><% end %></datalist>
+  </section>
+  <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_menus_path %></div>
+<% end %>

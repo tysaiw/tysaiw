@@ -1,0 +1,168 @@
+"zh-TW":
+  errors:
+    messages:
+      blank: 不能空白
+      invalid: 格式不正確
+      taken: 已經有人使用
+  activerecord:
+    models:
+      product: 商品
+      variant: 規格
+      collection: 系列
+      page: 頁面
+      user: 使用者
+      theme: 版型
+    attributes:
+      product:
+        title: 名稱
+        subtitle: 補充說明
+        slug: 網址代稱
+        kind: 種類
+        status: 狀態
+        publish_at: 上架時間
+        unpublish_at: 下架時間
+        shipping_class: 配送類別
+        artist_name: 創作者
+        artwork_year: 年份
+        medium: 媒材
+        height_cm: 高
+        width_cm: 寬
+        depth_cm: 深
+        framing: 裱框
+        signature_note: 簽名
+        seo_title: 搜尋標題
+        seo_description: 搜尋說明
+        variants: 規格
+      product/variants:
+        price: 售價
+        compare_at_price: 原價
+        sku: 貨號
+        stock: 庫存
+        low_stock_threshold: 低庫存提醒
+        option1: 規格值
+        option2: 規格值
+        option3: 規格值
+        width_cm: 寬
+        height_cm: 高
+      variant:
+        price: 售價
+        compare_at_price: 原價
+        sku: 貨號
+        stock: 庫存
+        low_stock_threshold: 低庫存提醒
+        option1: 規格值
+        option2: 規格值
+        option3: 規格值
+        width_cm: 寬
+        height_cm: 高
+      collection:
+        title: 名稱
+        slug: 網址代稱
+        seo_title: 搜尋標題
+        seo_description: 搜尋說明
+      page:
+        title: 標題
+        slug: 網址代稱
+        body: 內文
+        seo_title: 搜尋標題
+        seo_description: 搜尋說明
+      menu:
+        title: 名稱
+      theme:
+        name: 名稱
+      media_asset:
+        alt: 替代文字
+      inquiry:
+        name: 稱呼
+        email: Email
+        phone: 電話
+        message: 內容
+        status: 狀態
+      quote:
+        price: 價格
+        shipping_fee: 運費
+        message: 說明
+        expires_at: 有效期限
+      shipping_method:
+        name: 名稱
+        description: 說明
+        fee: 運費
+        free_over: 免運門檻
+      refund:
+        amount: 金額
+        reason: 原因
+      store_setting:
+        name: 店名
+        tagline: 一句話介紹
+        seo_description: 搜尋說明
+        contact_email: 聯絡信箱
+        contact_phone: 聯絡電話
+        contact_address: 地址
+        company_name: 公司名稱
+        company_tax_id: 統一編號
+        closed_message: 關閉時的說明
+        ga4_measurement_id: GA4 評估 ID
+        meta_pixel_id: Meta 像素編號
+        google_site_verification: Search Console 驗證碼
+        instant_hold_minutes: 線上付款保留時間
+        offline_hold_days: 繳費期限
+        original_offline_hold_days: 原作繳費期限
+      user:
+        name: 姓名
+        email_address: Email
+        password: 密碼
+        password_confirmation: 確認密碼
+        password_challenge: 目前的密碼
+        role: 角色
+    errors:
+      models:
+        product:
+          attributes:
+            variants:
+              format: "%{message}"
+        store_setting:
+          attributes:
+            company_tax_id:
+              invalid: 不是有效的統一編號
+        user:
+          attributes:
+            password_challenge:
+              invalid: 不正確
+  activemodel:
+    errors:
+      models:
+        checkout_form:
+          attributes:
+            shipping_method_id:
+              format: "%{message}"
+            district:
+              format: "%{message}"
+            address_line:
+              format: "%{message}"
+            payment_choice:
+              format: "%{message}"
+            invoice_carrier:
+              format: "%{message}"
+            invoice_title:
+              format: "%{message}"
+            invoice_love_code:
+              format: "%{message}"
+            agreed:
+              format: "%{message}"
+    attributes:
+      checkout_form:
+        customer_name: 收件人姓名
+        email: Email
+        phone: 手機
+        shipping_method_id: 配送方式
+        city: 縣市
+        district: 鄉鎮市區
+        address_line: 街道地址
+        customer_note: 備註
+        invoice_type: 發票類型
+        invoice_carrier: 載具
+        invoice_tax_id: 統一編號
+        invoice_title: 發票抬頭
+        invoice_love_code: 捐贈碼
+        payment_choice: 付款方式
+        agreed: 購物條款

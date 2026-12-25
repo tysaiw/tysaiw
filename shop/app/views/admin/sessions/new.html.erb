@@ -1,0 +1,7 @@
+<h1><%= admin_title "登入" %></h1>
+<%= form_with url: admin_session_path do %>
+  <div class="field"><%= label_tag :email_address, "Email" %><%= email_field_tag :email_address, params[:email_address].to_s.first(254), required: true, autofocus: true, autocomplete: "username" %></div>
+  <div class="field"><%= label_tag :password, "密碼" %><%= password_field_tag :password, nil, required: true, autocomplete: "current-password", maxlength: 200 %></div>
+  <button class="button">登入</button>
+<% end %>
+<p class="auth__foot">忘記密碼的話，請店裡的擁有者幫你重設。</p>

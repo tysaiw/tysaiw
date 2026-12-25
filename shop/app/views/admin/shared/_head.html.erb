@@ -1,0 +1,13 @@
+<meta charset="utf-8">
+<title><%= [ content_for(:title).presence, store.name, "後台" ].compact.join("｜") %></title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="turbo-prefetch" content="false">
+<meta name="turbo-cache-control" content="no-cache">
+<meta name="turbo-refresh-scroll" content="preserve">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+<link rel="icon" href="/icon.svg">
+<%= stylesheet_link_tag "admin", "data-turbo-track": "reload" %>
+<%= yield :head %>
+<%= javascript_importmap_tags "admin" %>

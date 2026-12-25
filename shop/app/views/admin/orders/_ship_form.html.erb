@@ -1,0 +1,8 @@
+<%# locals: (order:, button:, notify:) %>
+<%= form_with url: ship_admin_order_path(order), class: "stack" do %>
+  <div class="field"><%= label_tag :carrier, "貨運" %><%= text_field_tag :carrier, order.tracking_carrier, list: "carriers", maxlength: 40 %></div>
+  <div class="field"><%= label_tag :tracking_number, "單號（選填）" %><%= text_field_tag :tracking_number, order.tracking_number, maxlength: 60, autocomplete: "off" %></div>
+  <label class="check"><%= check_box_tag :notify, "1", notify, id: nil %><span>寄信通知顧客</span></label>
+  <div><button class="button"><%= button %></button></div>
+  <datalist id="carriers"><% Orders::Ship::CARRIERS.each do |name| %><option value="<%= name %>"></option><% end %></datalist>
+<% end %>

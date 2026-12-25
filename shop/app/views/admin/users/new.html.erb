@@ -1,0 +1,11 @@
+<%= page_head "新增使用者", back: [ "使用者", admin_users_path ] %>
+<%= form_with model: @user, url: admin_users_path, class: "narrow" do |form| %>
+  <%= form.errors_summary %>
+  <section class="card">
+    <%= form.input :name, required: true, maxlength: 60 %>
+    <%= form.input :email_address, as: :email, required: true, maxlength: 254, autocomplete: "off" %>
+    <%= form.input :password, "初始密碼", as: :password, required: true, minlength: 12, autocomplete: "new-password", hint: "至少 12 個字。請本人登入後改掉。" %>
+    <%= form.choices :role, "角色", { "editor" => [ "編輯", "商品、版型、頁面。看不到訂單與顧客資料" ], "manager" => [ "店務", "再加上訂單、庫存、退款與數據" ], "owner" => [ "擁有者", "全部，包括金鑰與使用者" ] } %>
+  </section>
+  <div class="form-foot"><%= form.save "新增" %></div>
+<% end %>

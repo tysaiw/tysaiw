@@ -1,0 +1,15 @@
+<%# locals: (name:, text:, asset:, hint: nil) %>
+<div class="field" data-controller="image-field">
+  <span class="field__label"><%= text %></span>
+  <div class="image-field">
+    <div class="image-field__preview" data-image-field-target="preview"><% if asset %><%= image_tag media_path(asset.public_id, "thumb"), alt: "" %><% else %>沒有圖片<% end %></div>
+    <div class="stack">
+      <%= hidden_field_tag name, asset&.id, id: nil, data: { image_field_target: "input" } %>
+      <div class="actions">
+        <button type="button" class="button button--plain button--small" data-action="image-field#pick">選圖片</button>
+        <button type="button" class="link-button" data-action="image-field#clear" data-image-field-target="remove" <%= "hidden" unless asset %>>移除</button>
+      </div>
+      <% if hint %><p class="field__hint"><%= hint %></p><% end %>
+    </div>
+  </div>
+</div>

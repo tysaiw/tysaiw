@@ -1,0 +1,30 @@
+<%= page_head "圖片", note: "上傳後會重新存檔：拿掉拍攝地點等資訊、縮到合適大小、轉成 WebP。原始大圖不會公開。" %>
+<section class="card" data-controller="library" data-action="dragover->library#over dragleave->library#leave drop->library#drop">
+  <label class="drop" data-library-target="drop">
+    <span>把圖片拖進來，或按這裡選檔案</span>
+    <small>JPG、PNG、WebP、GIF，每張 25 MB 以內</small>
+    <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-library-target="file" data-action="library#choose">
+  </label>
+  <p role="status" data-library-target="state"></p>
+</section>
+<div class="toolbar media-toolbar">
+  <span class="muted"><%= @page.total_count %> 張</span>
+  <%= form_with url: admin_media_assets_path, method: :get do %>
+    <%= search_field_tag :q, params[:q], placeholder: "檔名或替代文字", aria: { label: "搜尋圖片" } %><button class="button button--plain">搜尋</button>
+  <% end %>
+</div>
+<ul class="media-grid media-grid--large">
+  <% @page.records.each do |asset| %>
+    <li class="media-tile">
+      <span class="media-tile__image"><%= image_tag media_path(asset.public_id, "thumb"), alt: asset.alt, loading: "lazy" %></span>
+      <small title="<%= asset.filename %>"><%= asset.filename %><br><%= asset.width %> × <%= asset.height %></small>
+      <%= form_with model: asset, url: admin_media_asset_path(asset), scope: :media_asset, class: "inline-form" do |form| %>
+        <%= form.text_field :alt, maxlength: 200, placeholder: "替代文字", aria: { label: "#{asset.filename} 的替代文字" } %>
+        <button class="button button--plain button--small">存</button>
+      <% end %>
+      <%= button_to "刪除", admin_media_asset_path(asset), method: :delete, class: "link-button danger-text", form: { data: { turbo_confirm: "刪除 #{asset.filename}？" } } %>
+    </li>
+  <% end %>
+</ul>
+<% if @page.records.empty? %><div class="card"><%= empty_state "還沒有圖片" %></div><% end %>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

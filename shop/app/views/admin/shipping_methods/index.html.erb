@@ -1,0 +1,18 @@
+<%= page_head "配送", note: "結帳頁會依這裡的順序列出。購物車裡有「作品專人配送」的商品時，只會出現能送作品的方式。" do %><%= link_to "新增配送方式", new_admin_shipping_method_path, class: "button" %><% end %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">名稱</th><th scope="col">狀態</th><th scope="col" class="hide-s">能送作品</th><th scope="col" class="num">運費</th><th scope="col" class="num">免運門檻</th></tr></thead>
+    <tbody>
+      <% @methods.each do |method| %>
+        <tr>
+          <td><%= link_to method.name, edit_admin_shipping_method_path(method), class: "strong" %><br><small class="muted"><%= method.description %></small></td>
+          <td><%= method.active? ? status("使用中", "ok") : status("停用", "off") %></td>
+          <td class="hide-s"><%= method.handles_art? ? "可以" : "—" %></td>
+          <td class="num"><%= method.fee.zero? ? "免費" : money(method.fee) %></td>
+          <td class="num"><%= method.free_over ? "滿 #{money(method.free_over)}" : "—" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @methods.empty? %><%= empty_state("還沒有配送方式", "至少要有一種，顧客才能結帳。") { link_to "新增配送方式", new_admin_shipping_method_path, class: "button" } %><% end %>
+</div>

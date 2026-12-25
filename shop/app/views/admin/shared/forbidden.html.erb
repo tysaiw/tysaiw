@@ -1,0 +1,5 @@
+<%= page_head "沒有權限" %>
+<div class="card">
+  <p>你的角色是「<%= current_user.role_label %>」，不能看這一頁。需要的話，請店裡的擁有者到「使用者」調整。</p>
+  <p><%= link_to "回總覽", admin_root_path %></p>
+</div>

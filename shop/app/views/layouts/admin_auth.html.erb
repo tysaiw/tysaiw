@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <%= render "admin/shared/head" %>
+  </head>
+  <body>
+    <main class="auth">
+      <div class="auth__box">
+        <p class="auth__store"><%= store.name %>後台</p>
+        <%= render "admin/shared/flash" %>
+        <%= yield %>
+      </div>
+    </main>
+  </body>
+</html>

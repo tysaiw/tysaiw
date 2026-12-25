@@ -1,0 +1,8 @@
+<h1><%= admin_title "再輸入一次密碼" %></h1>
+<p>接下來的頁面有金鑰、使用者或退款，要先確認是你本人。確認後 15 分鐘內不會再問。</p>
+<%= form_with url: admin_elevation_path do %>
+  <%= hidden_field_tag :username, current_user.email_address, autocomplete: "username" %>
+  <div class="field"><%= label_tag :password, "密碼" %><%= password_field_tag :password, nil, required: true, autofocus: true, autocomplete: "current-password", maxlength: 200 %></div>
+  <button class="button">確認</button>
+<% end %>
+<p class="auth__foot"><%= link_to "回總覽", admin_root_path %></p>

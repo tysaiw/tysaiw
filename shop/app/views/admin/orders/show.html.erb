@@ -1,0 +1,106 @@
+<%= page_head "訂單 #{@order.number}", back: [ "訂單", admin_orders_path ], note: "#{local_time(@order.created_at)} 成立" do %>
+  <%= state_tag @order.state_label, @order.state %>
+  <% if @order.test? %><span class="status status--off">測試訂單</span><% end %>
+  <%= link_to "列印", "#", class: "button button--plain", data: { print: true } %>
+<% end %>
+<% if @order.attention_reason %>
+  <div class="notice notice--bad notice--row">
+    <p><strong>請確認：</strong><%= @order.attention_reason %></p>
+    <%= button_to "處理好了", resolve_attention_admin_order_path(@order), class: "button button--plain button--small" %>
+  </div>
+<% end %>
+<div class="columns columns--wide">
+  <div class="stack">
+    <section class="card">
+      <h2>內容</h2>
+      <table class="table--plain">
+        <tbody>
+          <% @order.order_items.each do |item| %>
+            <tr>
+              <td><div class="cell-title"><%= thumb item.media_asset %><span>
+                <% if item.product && can?(:catalog) %><%= link_to item.title, edit_admin_product_path(item.product) %><% else %><%= item.title %><% end %>
+                <small><%= [ item.variant_title, item.sku ].compact_blank.join("，") %></small></span></div></td>
+              <td class="num"><%= money(item.unit_price) %> × <%= item.quantity %></td>
+              <td class="num strong"><%= money(item.total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <dl class="totals">
+        <div><dt>商品小計</dt><dd><%= money(@order.subtotal) %></dd></div>
+        <div><dt>運費（<%= @order.shipping_method_name %>）</dt><dd><%= money(@order.shipping_fee) %></dd></div>
+        <div class="totals__sum"><dt>總計</dt><dd><%= money(@order.total) %></dd></div>
+        <% if @order.refunded_total.positive? %><div><dt>已退款</dt><dd>−<%= money(@order.refunded_total) %></dd></div><div><dt>實收</dt><dd><%= money(@order.net_total) %></dd></div><% end %>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>付款</h2>
+      <% if @order.payments.empty? %><p class="muted">顧客還沒選付款方式。</p><% end %>
+      <% @order.payments.reverse_each do |payment| %>
+        <div class="payment-row">
+          <div>
+            <strong><%= payment.provider_label %></strong>　<%= payment.method_label %><% if payment.test_mode? %>　<span class="muted">測試</span><% end %>
+            <small class="muted"><br><%= [ ("卡號末四碼 #{payment.card_last4}" if payment.card_last4), ("交易編號 #{payment.provider_trade_no}" if payment.provider_trade_no), ("付款時間 #{local_time(payment.paid_at)}" if payment.paid_at), ("期限 #{local_time(payment.pay_before)}" if payment.status == "awaiting" && payment.pay_before), payment.failure_message.presence, payment.data["note"].presence ].compact.join("，") %></small>
+          </div>
+          <div class="num"><%= state_tag payment.status_label, payment.status %><br><%= money(payment.amount) %></div>
+        </div>
+      <% end %>
+      <% @order.refunds.reverse_each do |refund| %>
+        <div class="payment-row">
+          <div>
+            <strong>退款</strong><% if refund.manual? %>　<span class="muted">人工登記</span><% end %>
+            <small class="muted"><br><%= [ local_time(refund.created_at), refund.user&.name, refund.reason.presence, refund.failure_message ].compact.join("，") %></small>
+            <% if refund.status == "unknown" && can?(:refunds) %>
+              <p>到金流後台查這筆退款，然後標記結果：</p>
+              <div class="actions">
+                <%= button_to "確定已退款", resolve_admin_refund_path(refund), params: { succeeded: "1" }, class: "button button--plain button--small" %>
+                <%= button_to "確定沒有退", resolve_admin_refund_path(refund), params: { succeeded: "0" }, class: "button button--plain button--small" %>
+              </div>
+            <% end %>
+          </div>
+          <div class="num"><%= state_tag refund.status_label, refund.status %><br>−<%= money(refund.amount) %></div>
+        </div>
+      <% end %>
+      <% if can?(:payments) && @order.payments.any? %><p><%= link_to "看與金流的往來紀錄", admin_payment_events_path(order: @order.number) %></p><% end %>
+      <%= render "refund_form", order: @order, open: @refund_open if can?(:refunds) && @order.payments.any? { |payment| payment.refundable_amount.positive? } %>
+    </section>
+
+    <section class="card">
+      <h2>經過</h2>
+      <ol class="timeline">
+        <% @order.order_events.reverse_each do |event| %>
+          <li><%= event.message %><small><%= [ local_time(event.created_at), event.user&.name ].compact.join("，") %></small></li>
+        <% end %>
+      </ol>
+    </section>
+  </div>
+
+  <div class="stack">
+    <%= render "next_step", order: @order %>
+    <section class="card">
+      <h2>顧客</h2>
+      <p><strong><%= @order.customer_name %></strong><br><%= link_to @order.phone, "tel:#{@order.phone}" %><br><%= mail_to @order.email, subject: "訂單 #{@order.number}" %></p>
+      <% if @order.full_address %>
+        <div data-controller="copy"><p data-copy-target="value"><%= @order.full_address %></p><button type="button" class="link-button" data-copy-target="button" data-action="copy#copy">複製地址</button></div>
+      <% end %>
+      <% if @order.customer_note.present? %><div class="notice"><p><strong>顧客備註</strong><br><%= simple_format(h(@order.customer_note), {}, sanitize: false, wrapper_tag: "span") %></p></div><% end %>
+      <div class="actions"><%= button_to "重寄訂單連結", resend_link_admin_order_path(@order), class: "button button--plain button--small" %></div>
+    </section>
+    <section class="card">
+      <h2>發票</h2>
+      <dl class="facts">
+        <div><dt>類型</dt><dd><%= @order.invoice_type_label %></dd></div>
+        <% { "載具" => @order.invoice_carrier, "統一編號" => @order.invoice_tax_id, "抬頭" => @order.invoice_title, "愛心碼" => @order.invoice_love_code }.compact_blank.each do |name, value| %><div><dt><%= name %></dt><dd><%= value %></dd></div><% end %>
+      </dl>
+      <%= form_with model: @order, url: admin_order_path(@order), method: :patch, class: "stack" do |form| %>
+        <%= form.input :invoice_number, "發票號碼", maxlength: 20, placeholder: "開立後填在這裡，顧客看得到" %>
+        <%= form.input :internal_note, "內部備註", as: :area, maxlength: 2000, rows: 3, hint: "只有後台看得到。" %>
+        <div><%= form.save %></div>
+      <% end %>
+    </section>
+    <% if (source = attribution_label(@order)) %>
+      <section class="card"><h2>從哪裡來</h2><p><%= source %></p></section>
+    <% end %>
+  </div>
+</div>

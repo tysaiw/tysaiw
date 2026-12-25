@@ -27,7 +27,7 @@ class Order < ApplicationRecord
   validates :number, :email, :phone, :customer_name, :shipping_method_name, presence: true
   validates :invoice_type, inclusion: { in: INVOICE_TYPES.keys }
 
-  scope :recent, -> { order(id: :desc) }
+  scope :recent, -> { order(created_at: :desc, id: :desc) }
   scope :real, -> { where(test: false) }
   scope :paid, -> { where(payment_status: %w[paid partially_refunded refunded]) }
   scope :awaiting_payment, -> { where(payment_status: "pending", cancelled_at: nil) }

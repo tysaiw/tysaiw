@@ -1,0 +1,29 @@
+<% setup = !current_user.two_factor? %>
+<% if two_factor_pending? %><h1><%= admin_title "設定兩步驟驗證" %></h1><p>後台帳號都要開兩步驟驗證，密碼外洩時別人也進不來。</p>
+<% else %><%= page_head "兩步驟驗證", back: [ "我的帳號", admin_profile_path ] %><% end %>
+
+<% if setup %>
+  <div class="<%= "card narrow" unless two_factor_pending? %> stack">
+    <ol class="steps">
+      <li><span>在手機安裝驗證器，例如 Google Authenticator、Microsoft Authenticator 或 1Password。</span></li>
+      <li><span>用驗證器掃描這個圖。</span></li>
+    </ol>
+    <div class="qr"><%= @qr.as_svg(use_path: true, viewbox: true, module_size: 4).html_safe %></div>
+    <p class="section-note">不能掃描的話，手動輸入這串：<span class="mono"><%= @secret.scan(/.{1,4}/).join(" ") %></span></p>
+    <%= form_with url: admin_two_factor_path, class: "stack", data: { turbo: false } do %>
+      <div class="field"><%= label_tag :code, "驗證器顯示的 6 碼數字" %><%= text_field_tag :code, nil, required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 8 %></div>
+      <div><button class="button">開啟</button></div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="card">
+    <p><%= status "已開啟", "ok" %>　<%= when_label current_user.otp_enabled_at %></p>
+    <p>還有 <%= current_user.recovery_code_digests.size %> 組備援碼可用。手機遺失時，用備援碼登入。</p>
+    <div class="actions">
+      <%= button_to "重新產生備援碼", recovery_codes_admin_two_factor_path, class: "button button--plain", data: { turbo: false }, form: { data: { turbo: false } } %>
+      <% unless Rails.configuration.x.require_two_factor %>
+        <%= button_to "關閉兩步驟驗證", admin_two_factor_path, method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "關閉後只靠密碼保護這個帳號。確定要關閉？" } } %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

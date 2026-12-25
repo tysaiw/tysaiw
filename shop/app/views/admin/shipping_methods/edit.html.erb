@@ -1,0 +1,3 @@
+<%= page_head @method.name_in_database, back: [ "配送", admin_shipping_methods_path ] %>
+<%= render "form", method: @method, url: admin_shipping_method_path(@method) %>
+<p class="actions"><%= button_to "刪除", admin_shipping_method_path(@method), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "刪除「#{@method.name_in_database}」？只是暫停使用的話，取消勾選「使用中」就好。" } } %></p>

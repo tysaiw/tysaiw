@@ -1,0 +1,60 @@
+<%= page_head "商品" do %>
+  <%= link_to "新增商品", new_admin_product_path, class: "button" %>
+  <%= link_to "新增原作", new_admin_product_path(kind: "original"), class: "button button--plain" %>
+  <%= link_to "新增複製畫", new_admin_product_path(kind: "print"), class: "button button--plain" %>
+<% end %>
+
+<div class="toolbar">
+  <%= filter_tabs Admin::ProductsController::FILTERS, counts: @counts %>
+  <%= form_with url: admin_products_path, method: :get do %>
+    <%= hidden_field_tag :status, params[:status], id: nil if params[:status].present? %>
+    <%= select_tag :kind, options_for_select(Product::KINDS.invert, params[:kind]), include_blank: "所有種類", aria: { label: "種類" } %>
+    <%= search_field_tag :q, params[:q], placeholder: "名稱、創作者、貨號", aria: { label: "搜尋商品" } %>
+    <button class="button button--plain">搜尋</button>
+  <% end %>
+</div>
+
+<%= form_with url: bulk_admin_products_path, method: :patch, data: { controller: "bulk" } do %>
+  <div class="bulk" data-bulk-target="bar" hidden>
+    <span data-bulk-target="count"></span>
+    <button class="button button--small" name="operation" value="published">上架</button>
+    <button class="button button--small" name="operation" value="unpublished">下架</button>
+    <button class="button button--small" name="operation" value="archived" data-turbo-confirm="封存後前台看不到，也不會出現在一般清單。確定？">封存</button>
+    <% if @collections.any? %>
+      <%= select_tag :collection_id, options_from_collection_for_select(@collections, :id, :title), aria: { label: "系列" }, class: "bulk__select" %>
+      <button class="button button--small" name="operation" value="collected">加入系列</button>
+    <% end %>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="cell-check"><input type="checkbox" aria-label="全選" data-bulk-target="all" data-action="bulk#toggleAll"></th>
+          <th scope="col">商品</th><th scope="col">狀態</th><th scope="col" class="hide-s">種類</th><th scope="col" class="num">價格</th><th scope="col" class="num">可賣</th><th scope="col" class="hide-s">更新</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @page.records.each do |product| %>
+          <tr>
+            <td class="cell-check"><%= check_box_tag "ids[]", product.id, false, id: nil, aria: { label: "選取 #{product.title}" }, data: { bulk_target: "row", action: "bulk#refresh" } %></td>
+            <td>
+              <div class="cell-title"><%= thumb product.cover %><span><%= link_to product.title, edit_admin_product_path(product) %><small><%= product_meta(product) %></small></span></div>
+            </td>
+            <td><%= product_status product %><% if product.publish_at&.future? && product.status == "active" %><small class="muted"><br><%= local_time(product.publish_at) %></small><% end %></td>
+            <td class="hide-s"><%= product.kind_label %></td>
+            <td class="num"><%= price_label(product) %></td>
+            <td class="num"><%= stock_summary(product) %></td>
+            <td class="hide-s nowrap"><%= local_time(product.updated_at, "%m/%d %H:%M") %></td>
+            <td class="num">
+              <% if product.on_sale? %><%= link_to "看", product_path(product), target: "_blank", rel: "noopener", class: "muted", aria: { label: "在商店看 #{product.title}" } %><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @page.records.empty? %>
+      <%= empty_state(params[:q].present? ? "找不到「#{params[:q]}」" : "這裡還沒有商品", "規格商品可以有尺寸、顏色等多種規格；原作只有一件，賣掉就下架；複製畫可以不限量。") { link_to "新增商品", new_admin_product_path, class: "button" } %>
+    <% end %>
+  </div>
+<% end %>
+<%= pagination_links @page, **request.query_parameters.symbolize_keys.except(:page) %>

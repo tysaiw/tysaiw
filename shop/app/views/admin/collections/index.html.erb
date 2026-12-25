@@ -1,0 +1,19 @@
+<%= page_head "系列", note: "把商品分組，放進選單或首頁區塊。一件商品可以屬於多個系列。" do %>
+  <%= link_to "新增系列", new_admin_collection_path, class: "button" %>
+<% end %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">系列</th><th scope="col">狀態</th><th scope="col" class="num">商品</th><th></th></tr></thead>
+    <tbody>
+      <% @collections.each do |collection| %>
+        <tr>
+          <td><div class="cell-title"><%= thumb collection.media_asset %><span><%= link_to collection.title, edit_admin_collection_path(collection) %><small>/collections/<%= collection.slug %></small></span></div></td>
+          <td><%= collection.published? ? status("公開", "ok") : status("未公開", "off") %></td>
+          <td class="num"><%= @sizes[collection.id].to_i %></td>
+          <td class="num"><% if collection.published? %><%= link_to "看", collection_path(collection), target: "_blank", rel: "noopener", class: "muted" %><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @collections.empty? %><%= empty_state("還沒有系列") { link_to "新增系列", new_admin_collection_path, class: "button" } %><% end %>
+</div>

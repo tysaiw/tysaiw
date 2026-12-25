@@ -1,0 +1,23 @@
+<%# locals: (order:, open:) %>
+<div id="refund">
+  <% if open %>
+    <% order.payments.select { |payment| payment.refundable_amount.positive? }.each do |payment| %>
+      <details class="refund">
+        <summary>退款（最多 <%= money(payment.refundable_amount) %>）</summary>
+        <%= form_with url: admin_order_refunds_path(order), class: "stack", data: { turbo_confirm: payment.refundable_online? ? "款項會退回顧客原本的付款方式，送出後不能取消。確定退款？" : "確定已經把款項匯還給顧客？" } do %>
+          <%= hidden_field_tag :payment_id, payment.id, id: nil %>
+          <% unless payment.refundable_online? %><p class="notice"><%= payment.method_label %>收的款不能線上退。請先把錢匯還給顧客，再到這裡登記。</p><% end %>
+          <div class="row row--2">
+            <div class="field"><%= label_tag "amount_#{payment.id}", "退款金額" %><span class="with-unit"><%= number_field_tag :amount, payment.refundable_amount, id: "amount_#{payment.id}", min: 1, max: payment.refundable_amount, required: true %><span class="with-unit__unit">元</span></span></div>
+            <div class="field"><%= label_tag "reason_#{payment.id}", "原因（顧客看得到）" %><%= text_field_tag :reason, nil, id: "reason_#{payment.id}", maxlength: 200 %></div>
+          </div>
+          <label class="check"><%= check_box_tag :restock, "1", order.fulfillment_status == "unfulfilled", id: nil %><span>商品放回庫存<small>整張訂單的商品會一起放回。只退部分商品的話不要勾，另外到庫存頁調整</small></span></label>
+          <% if payment.refundable_online? %><label class="check"><%= check_box_tag :manual, "1", false, id: nil %><span>已經在金流後台退過了，只要登記<small>勾選後不會再向金流送出退款</small></span></label><% end %>
+          <div><button class="button button--danger"><%= payment.refundable_online? ? "退款" : "登記退款" %></button></div>
+        <% end %>
+      </details>
+    <% end %>
+  <% else %>
+    <%= link_to "退款", new_admin_elevation_path(return_to: "#{admin_order_path(order)}"), class: "button button--plain button--small" %>
+  <% end %>
+</div>

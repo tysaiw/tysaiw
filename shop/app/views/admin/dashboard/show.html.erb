@@ -1,0 +1,82 @@
+<%= page_head "總覽" %>
+<div class="columns">
+  <div class="stack">
+    <% if @waiting %>
+      <section class="card">
+        <h2>要處理的事</h2>
+        <% rows = [
+          [ @waiting[:attention], "張訂單需要你確認", admin_orders_path(status: "attention") ],
+          [ @waiting[:refunds], "筆退款結果不明", admin_orders_path(status: "attention") ],
+          [ @waiting[:to_ship], "張訂單等著出貨", admin_orders_path(status: "to_ship") ],
+          [ @waiting[:inquiries], "則詢價還沒回覆", admin_inquiries_path(status: "open") ],
+          [ admin_counts[:low_stock].to_i, "個規格快賣完", admin_inventory_index_path(status: "low") ]
+        ].select { |count, *| count.positive? } %>
+        <% if rows.any? %>
+          <ul class="work-list">
+            <% rows.each do |count, text, path| %><li><%= link_to path do %><strong><%= count %></strong><span><%= text %></span><% end %></li><% end %>
+          </ul>
+        <% else %><p class="muted">都處理完了。</p><% end %>
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2>最近的訂單</h2><%= link_to "全部訂單", admin_orders_path %></div>
+        <% if @recent.any? %>
+          <table class="table--plain">
+            <tbody>
+              <% @recent.each do |order| %>
+                <tr>
+                  <td><%= link_to order.number, admin_order_path(order), class: "strong" %><br><small class="muted"><%= local_time(order.created_at, "%m/%d %H:%M") %></small></td>
+                  <td class="hide-s"><%= order_summary(order) %></td>
+                  <td><%= state_tag order.state_label, order.state %></td>
+                  <td class="num"><%= money(order.total) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %><p class="muted">還沒有訂單。測試訂單另外放在<%= link_to "訂單的「測試」分類", admin_orders_path(status: "test") %>。</p><% end %>
+      </section>
+    <% else %>
+      <section class="card">
+        <h2>你可以做的事</h2>
+        <ul class="todo">
+          <li><%= link_to "新增或修改商品", admin_products_path %></li>
+          <li><%= link_to "調整賣場版型", admin_themes_path %></li>
+          <li><%= link_to "編輯頁面內容", admin_pages_path %></li>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+
+  <div class="stack">
+    <% if @checklist && !@checklist.complete? %>
+      <section class="card">
+        <h2>開店前還差 <%= @checklist.remaining.size %> 件事</h2>
+        <ul class="todo">
+          <% @checklist.items.sort_by { |item| item.done ? 1 : 0 }.each do |item| %>
+            <li class="<%= "todo__done" if item.done %>">
+              <span class="todo__mark" aria-hidden="true"></span>
+              <div>
+                <% if item.done %><span class="sr-only">已完成：</span><span><%= item.title %></span>
+                <% else %>
+                  <%= item.path ? link_to(item.title, item.path) : item.title %>
+                  <small class="muted"><br><%= item.hint %></small>
+                <% end %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+    <% if @today %>
+      <section class="card">
+        <h2>收款</h2>
+        <dl class="facts">
+          <div><dt>今天</dt><dd><strong><%= money(@today[:revenue]) %></strong>　<span class="muted"><%= @today[:count] %> 張</span></dd></div>
+          <div><dt>近 7 天</dt><dd><strong><%= money(@week[:revenue]) %></strong>　<span class="muted"><%= @week[:count] %> 張</span></dd></div>
+          <div><dt>等待付款</dt><dd><%= link_to "#{@waiting[:awaiting]} 張", admin_orders_path(status: "awaiting") %></dd></div>
+        </dl>
+        <% if can?(:analytics) %><p><%= link_to "看完整數據", admin_analytics_path %></p><% end %>
+      </section>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<%= page_head @inquiry.product_title, back: [ "詢價", admin_inquiries_path ], note: "#{local_time(@inquiry.created_at)} 收到" do %><%= state_tag @inquiry.status_label, @inquiry.status_in_database %><% end %>
+<div class="columns columns--wide">
+  <div class="stack">
+    <section class="card">
+      <h2><%= @inquiry.name %></h2>
+      <p><%= mail_to @inquiry.email, subject: "關於《#{@inquiry.product_title}》" %><% if @inquiry.phone.present? %>　<%= link_to @inquiry.phone, "tel:#{@inquiry.phone}" %><% end %></p>
+      <% if @inquiry.message.present? %><blockquote class="message"><%= simple_format(h(@inquiry.message), {}, sanitize: false) %></blockquote><% else %><p class="muted">沒有留言。</p><% end %>
+    </section>
+    <% if @inquiry.quotes.any?(&:persisted?) %>
+      <section class="card">
+        <h2>報價</h2>
+        <% @inquiry.quotes.select(&:persisted?).each do |quote| %>
+          <div class="payment-row" data-controller="copy">
+            <div>
+              <strong><%= money(quote.price) %></strong>　運費 <%= money(quote.shipping_fee) %>
+              <small class="muted"><br><%= [ "到 #{local_time(quote.expires_at, "%Y/%m/%d")}", quote.created_by&.name ].compact.join("，") %></small>
+              <% if quote.usable? %><small class="mono block" data-copy-target="value"><%= quote_url(token: quote.token) %></small><% end %>
+              <% if quote.active_order %><br><%= link_to "訂單 #{quote.active_order.number}", admin_order_path(quote.active_order) %><% end %>
+            </div>
+            <div class="num">
+              <%= status quote.status_label, { "有效" => "ok", "等待付款" => "wait", "已付款" => "ok" }.fetch(quote.status_label, "off") %>
+              <% if quote.usable? %>
+                <div class="actions actions--end"><button type="button" class="link-button" data-copy-target="button" data-action="copy#copy">複製連結</button><%= button_to "撤回", admin_quote_path(quote), method: :delete, class: "link-button danger-text", form: { data: { turbo_confirm: "撤回後，顧客手上的連結會失效。確定撤回？" } } %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h2>寄出報價</h2>
+      <% product = @inquiry.product %>
+      <% if product.nil? %><p class="muted">這件商品已經刪除。</p>
+      <% elsif product.variants.none?(&:in_stock?) %><p class="muted">這件已經賣出，或被其他訂單保留中。</p>
+      <% else %>
+        <p class="section-note">顧客會收到一封信，按連結就能直接付款。只有拿到連結的人看得到這個價格。</p>
+        <% quote = @quote || Quote.new(price: product.variants.first.price.nonzero?, shipping_fee: ShippingMethod.active.where(handles_art: true, requires_address: true).minimum(:fee).to_i, expires_at: 7.days.from_now) %>
+        <%= form_with model: quote, url: admin_inquiry_quotes_path(@inquiry), scope: :quote, class: "stack" do |form| %>
+          <%= form.errors_summary %>
+          <% if product.variants.size > 1 %><%= form.input :variant_id, "規格", choices: product.variants.select(&:in_stock?).map { |variant| [ variant.title, variant.id ] } %><% else %><%= form.hidden_field :variant_id, value: product.variants.first.id %><% end %>
+          <div class="row row--2">
+            <%= form.input :price, as: :number, unit: "元", min: 1, required: true %>
+            <%= form.input :shipping_fee, as: :number, unit: "元", min: 0, required: true %>
+          </div>
+          <%= form.input :expires_at, "有效到", as: :date, value: quote.expires_at&.to_date, min: Time.zone.today, required: true %>
+          <%= form.input :message, "給顧客的話（選填）", as: :area, maxlength: 500, rows: 4 %>
+          <div><%= form.save "寄出報價" %></div>
+        <% end %>
+      <% end %>
+    </section>
+    <section class="card">
+      <h2>追蹤</h2>
+      <%= form_with model: @inquiry, url: admin_inquiry_path(@inquiry), class: "stack" do |form| %>
+        <%= form.input :status, choices: Inquiry::STATUSES.invert %>
+        <%= form.input :internal_note, "內部備註", as: :area, rows: 3, maxlength: 2000 %>
+        <div><%= form.save %></div>
+      <% end %>
+    </section>
+  </div>
+</div>

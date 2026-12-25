@@ -1,0 +1,93 @@
+<%# locals: (product:, url:) %>
+<%= form_with model: product, url:, data: { controller: "dirty kind", action: "input->dirty#mark change->dirty#mark submit->dirty#clear" } do |form| %>
+  <%= form.errors_summary %>
+  <% unless product.new_record? %><%= hidden_field_tag nil, product.kind, id: nil, data: { kind_target: "input" } %><% end %>
+  <div class="columns">
+    <div class="stack">
+      <section class="card">
+        <% if product.new_record? %>
+          <%= form.choices :kind, "種類", { "standard" => "規格商品", "original" => "原作（只有一件）", "print" => "複製畫" }, css: "choices--row", data: { kind_target: "input", action: "kind#update" } %>
+        <% end %>
+        <%= form.input :title, required: true, maxlength: 120 %>
+        <%= form.input :subtitle, "補充說明（選填）", maxlength: 120, hint: "列表上名稱下面那行小字，例如材質。" %>
+        <%= form.rich :description, "商品說明" %>
+      </section>
+
+      <section class="card" data-controller="image-list" data-image-list-name-value="product[media_asset_ids][]" data-action="dragover->image-list#over dragleave->image-list#leave drop->image-list#drop">
+        <div class="card__head"><h2>圖片</h2><button type="button" class="button button--plain button--small" data-action="image-list#pick">加入圖片</button></div>
+        <%= json_data product_images_state(product), data: { image_list_target: "data" } %>
+        <ul class="image-list" data-image-list-target="list"></ul>
+        <p class="drop" data-image-list-target="drop">把圖片拖進來上傳。拖曳可以排順序，第一張是首圖。</p>
+        <p class="danger-text" role="alert" data-image-list-target="problem"></p>
+      </section>
+
+      <section class="card" data-kind-target="part" data-kind-show="original print">
+        <h2>作品資料</h2>
+        <div class="row row--2">
+          <%= form.input :artist_name, maxlength: 120, list: "artists" %>
+          <%= form.input :artwork_year, maxlength: 30, placeholder: "2026" %>
+        </div>
+        <%= form.input :medium, maxlength: 120, placeholder: "油彩、畫布" %>
+        <div data-kind-target="part" data-kind-show="original" class="stack">
+          <div class="row row--3">
+            <%= form.input :height_cm, as: :number, unit: "cm", min: 0.1, step: 0.1 %>
+            <%= form.input :width_cm, as: :number, unit: "cm", min: 0.1, step: 0.1 %>
+            <%= form.input :depth_cm, "深（選填）", as: :number, unit: "cm", min: 0.1, step: 0.1 %>
+          </div>
+          <p class="section-note">有填寬高，前台才能依實際比例掛在牆上，以及顯示空間示意。</p>
+          <div class="row row--2">
+            <%= form.input :framing, maxlength: 120, placeholder: "未裱框" %>
+            <%= form.input :signature_note, maxlength: 120, placeholder: "右下角簽名" %>
+          </div>
+          <%= form.check :certificate, "附保證書" %>
+        </div>
+        <div data-kind-target="part" data-kind-show="print">
+          <%= form.input :original_id, "對應的原作（選填）", choices: original_options(product), include_blank: "沒有", hint: "選了之後，兩邊的頁面會互相連結，展牆也會用原作的圖。" %>
+        </div>
+      </section>
+      <datalist id="artists"><% Product.where.not(artist_name: "").distinct.order(:artist_name).limit(100).pluck(:artist_name).each do |name| %><option value="<%= name %>"></option><% end %></datalist>
+
+      <section class="card" data-controller="variants">
+        <h2>價格與庫存</h2>
+        <%= json_data variants_state(product), data: { variants_target: "data" } %>
+        <div class="choices choices--row" data-variants-target="toggle">
+          <label class="check"><input type="checkbox" data-variants-target="multiple" data-action="variants#toggle"><span>有不同規格<small>尺寸、顏色之類</small></span></label>
+          <label class="check"><input type="checkbox" data-variants-target="track" data-action="variants#render" <%= "checked" if product.variants.all?(&:track_inventory?) %>><span>追蹤庫存<small>不限量、接單製作的不用勾</small></span></label>
+        </div>
+        <div class="stack" data-variants-target="body"></div>
+        <%= form.check :price_on_request, "不標價，請顧客詢問", hint: "前台顯示「洽詢」與詢問表單。你在後台報價後，顧客會收到專屬的付款連結。" %>
+      </section>
+
+      <section class="card">
+        <h2>搜尋引擎</h2>
+        <%= form.input :slug, maxlength: 80, hint: "留空會用名稱產生。改了之後，舊網址會失效。" %>
+        <%= form.input :seo_title, "搜尋標題（選填）", maxlength: 120, placeholder: product.title %>
+        <%= form.input :seo_description, "搜尋說明（選填）", as: :area, maxlength: 300, rows: 2, hint: "留空會取商品說明的開頭。" %>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card" data-controller="switch">
+        <h2>上架</h2>
+        <%= form.choices :status, "狀態", { "active" => [ "上架", "在下面的時間範圍內顯示" ], "draft" => [ "草稿", "只有後台看得到" ], "archived" => [ "封存", "不再販售，資料留著" ] }, data: { switch_target: "input", action: "switch#update" } %>
+        <div class="stack" data-switch-target="panel" data-switch-when="active">
+          <%= form.input :publish_at, "上架時間（選填）", as: :datetime, hint: "留空就是馬上上架" %>
+          <%= form.input :unpublish_at, "自動下架時間（選填）", as: :datetime %>
+        </div>
+      </section>
+      <section class="card">
+        <h2>系列</h2>
+        <% chosen = @collection_ids || product.collection_ids %>
+        <% Collection.ordered.each do |collection| %>
+          <label class="check"><%= check_box_tag "product[collection_ids][]", collection.id, chosen.include?(collection.id), id: nil %><span><%= collection.title %></span></label>
+        <% end %>
+        <p><%= link_to "管理系列", admin_collections_path %></p>
+      </section>
+      <section class="card">
+        <h2>配送</h2>
+        <%= form.choices :shipping_class, "怎麼送", { "standard" => "一般配送", "art" => [ "作品專人配送", "結帳時只會出現能送作品的方式" ] } %>
+      </section>
+    </div>
+  </div>
+  <div class="form-foot"><%= form.save %><%= link_to "回清單", admin_products_path %></div>
+<% end %>

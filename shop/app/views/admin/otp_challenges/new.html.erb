@@ -1,0 +1,10 @@
+<h1><%= admin_title "輸入驗證碼" %></h1>
+<%= form_with url: admin_otp_challenge_path do %>
+  <div class="field">
+    <%= label_tag :code, "驗證器 App 上的 6 碼數字" %>
+    <%= text_field_tag :code, nil, required: true, autofocus: true, autocomplete: "one-time-code", autocapitalize: "none", maxlength: 20, aria: { describedby: "code-hint" } %>
+    <p class="field__hint" id="code-hint">手機不在身邊的話，輸入一組備援碼。</p>
+  </div>
+  <button class="button">確認</button>
+<% end %>
+<p class="auth__foot"><%= link_to "換一個帳號", new_admin_session_path %></p>

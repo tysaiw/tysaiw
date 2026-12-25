@@ -20,6 +20,8 @@ class Payment < ApplicationRecord
   def provider_label = provider == "manual" ? "人工登記" : Gateways.for(provider).label
   def method_label = provider == "manual" ? "匯款／其他" : Gateways.for(provider).method_label(payment_method)
   def offline? = provider != "manual" && Gateways.for(provider).offline?(payment_method)
+  # ATM、超商與匯款收的款退不回去，只能另外匯給顧客再登記
+  def refundable_online? = provider != "manual" && !offline?
   def gateway = PaymentProvider.find_by!(code: provider).gateway(test_mode: test_mode)
   def instructions? = virtual_account.present? || store_code.present?
 end
